@@ -58,6 +58,35 @@ public class VirtualSchedulerTests
     }
 
     [Fact]
+    public void Scheduling_same_command_twice_throws()
+    {
+        var command = new ActionCommand(() => { });
+        var scheduler = new VirtualScheduler();
+        scheduler.Schedule(TimeSpan.FromSeconds(1), command);
+
+        Assert.Throws<InvalidOperationException>(
+            () => scheduler.Schedule(TimeSpan.FromSeconds(2), command));
+    }
+
+    [Fact]
+    public void Cancelled_entry_does_not_fire_and_leaves_pending()
+    {
+        var executed = 0;
+        var command = new ActionCommand(() => executed++);
+        var scheduler = new VirtualScheduler();
+        scheduler.Schedule(TimeSpan.FromSeconds(1), command);
+        scheduler.Schedule(TimeSpan.FromSeconds(3), new ActionCommand(() => executed += 10));
+
+        scheduler.Cancel(command);
+        Assert.Equal(1, scheduler.Pending);
+
+        scheduler.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(10, executed);
+        Assert.Equal(0, scheduler.Pending);
+    }
+
+    [Fact]
     public void Negative_advance_throws()
     {
         var scheduler = new VirtualScheduler();

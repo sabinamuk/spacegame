@@ -53,9 +53,16 @@ slot.Execute() → scope матча → пачка команд → возвра
 
 `WorkerCommandExecutor` ловит исключение команды, вызывает `IRuntimeExceptionHandler` и продолжает работу. Исключение в самом обработчике логируется: поток не должен умирать из-за одной команды.
 
+## Таймеры
+
+`IScheduler` хранит таймеры матча: согласие 20 секунд, будущие периодические тики. В основе — приоритетная очередь по паре «время, порядок постановки»: постановка и срабатывание `O(log n)`, отмена `O(1)` с ленивой чисткой, порядок при равном времени детерминирован.
+
+ADR: [0010-scheduler-priority-queue.md](adr/0010-scheduler-priority-queue.md).
+
 ## Связанные страницы
 
 - [routing.md](routing.md)
 - [allocation.md](allocation.md)
 - [adr/0004-queue-and-quantum.md](adr/0004-queue-and-quantum.md)
 - [adr/0005-scope-per-quantum.md](adr/0005-scope-per-quantum.md)
+- [adr/0010-scheduler-priority-queue.md](adr/0010-scheduler-priority-queue.md)

@@ -9,9 +9,22 @@ public interface IScheduler
     void Advance(TimeSpan delta);
 }
 
+/// <summary>Планировщик таймеров на виртуальном времени.</summary>
+/// <remarks>
+/// Почему приоритетная очередь, а не сортировка на каждом шаге: первый вариант
+/// сканировал и сортировал все таймеры при каждом <see cref="Advance"/>, что даёт
+/// O(n² log n) на n сработавших таймеров. В матче таймеров мало, но квадратичное
+/// поведение — случайное, а не осознанное. Куча даёт O(log n) на постановку и
+/// срабатывание.
+/// Отмена ленивая: запись помечается и пропускается в момент срабатывания, поэтому
+/// <see cref="Cancel"/> стоит O(1), а устаревшая запись уходит из кучи сама.
+/// Один экземпляр команды можно запланировать только один раз: повторная постановка
+/// той же команды — ошибка, а не вторая копия таймера.
+/// </remarks>
 public sealed class VirtualScheduler : IScheduler
 {
-    private readonly List<Entry> _entries = new();
+    private readonly PriorityQueue<Entry, (TimeSpan Due, long Sequence)> _queue = new();
+    private readonly Dictionary<ICommand, Entry> _entries = new(ReferenceEqualityComparer.Instance);
     private readonly Action<ICommand> _dispatch;
     private TimeSpan _now;
     private long _sequence;
@@ -32,13 +45,22 @@ public sealed class VirtualScheduler : IScheduler
         if (delay < TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(delay), "Delay cannot be negative.");
 
-        _entries.Add(new Entry(_now + delay, _sequence++, command));
+        if (_entries.ContainsKey(command))
+            throw new InvalidOperationException("Command is already scheduled.");
+
+        var entry = new Entry(_now + delay, _sequence++, command);
+        _entries.Add(command, entry);
+        _queue.Enqueue(entry, (entry.Due, entry.Sequence));
     }
 
     public void Cancel(ICommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        _entries.RemoveAll(entry => ReferenceEquals(entry.Command, command));
+
+        if (!_entries.Remove(command, out var entry))
+            return;
+
+        entry.Cancelled = true;
     }
 
     public void Advance(TimeSpan delta)
@@ -48,21 +70,33 @@ public sealed class VirtualScheduler : IScheduler
 
         _now += delta;
 
-        while (true)
+        while (_queue.TryPeek(out var entry, out var priority) && priority.Due <= _now)
         {
-            var due = _entries
-                .Where(entry => entry.Due <= _now)
-                .OrderBy(entry => entry.Due)
-                .ThenBy(entry => entry.Sequence)
-                .FirstOrDefault();
+            _queue.Dequeue();
 
-            if (due is null)
-                return;
+            if (entry.Cancelled)
+                continue;
 
-            _entries.Remove(due);
-            _dispatch(due.Command);
+            _entries.Remove(entry.Command);
+            _dispatch(entry.Command);
         }
     }
 
-    private sealed record Entry(TimeSpan Due, long Sequence, ICommand Command);
+    private sealed class Entry
+    {
+        public Entry(TimeSpan due, long sequence, ICommand command)
+        {
+            Due = due;
+            Sequence = sequence;
+            Command = command;
+        }
+
+        public TimeSpan Due { get; }
+
+        public long Sequence { get; }
+
+        public ICommand Command { get; }
+
+        public bool Cancelled { get; set; }
+    }
 }
