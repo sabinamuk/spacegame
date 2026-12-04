@@ -1,6 +1,5 @@
-namespace SpaceBattle.Lib;
+﻿namespace SpaceBattle.Lib;
 
-public interface ICommand
+public interface ICommand : App.ICommand
 {
-    void Execute();
 }
