@@ -447,7 +447,7 @@ docs/
 ├── testing.md
 ├── traceability.md
 ├── how-to-add-command.md
-└── adr/0001…0009
+└── adr/0001…0010
 ```
 
 Страница обновляется в том же PR, что и код.
