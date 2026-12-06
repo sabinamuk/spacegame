@@ -12,6 +12,7 @@ public sealed class MatchWorker
     private readonly Channel<WorkerMessage> _inbox;
     private readonly CommandExecutor _executor;
     private readonly int _batchSize;
+    private WorkerMessage? _pending;
 
     public MatchWorker(
         IEnumerable<MatchSlot> slots,
@@ -48,66 +49,61 @@ public sealed class MatchWorker
         _scheduler.NotifyReady(slot);
     }
 
+    internal void RemoveSlot(string matchId) => _slots.TryRemove(matchId, out _);
+
     public RoutingResult TryEnqueue(string matchId, ICommand command)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(matchId);
         ArgumentNullException.ThrowIfNull(command);
 
-        if (!_slots.ContainsKey(matchId))
+        if (!_slots.TryGetValue(matchId, out var slot))
             return RoutingResult.MatchNotFound;
 
-        return _inbox.Writer.TryWrite(new WorkerMessage(matchId, command))
+        return _inbox.Writer.TryWrite(new WorkerMessage(slot, command))
             ? RoutingResult.Accepted
             : RoutingResult.QueueFull;
     }
 
     public void RunIteration(TimeSpan idleDelay)
     {
-        var received = 0;
-
-        while (received < _batchSize && _inbox.Reader.TryRead(out var message))
-        {
-            Deliver(message);
-            received++;
-        }
-
-        if (_scheduler.TryRunNext())
+        PumpInbox();
+        if (_scheduler.TryRunNext() || idleDelay == TimeSpan.Zero)
             return;
 
-        _inbox.Reader.WaitToReadAsync().AsTask().Wait(idleDelay);
+        using var timeout = new CancellationTokenSource(idleDelay);
+        try
+        {
+            _inbox.Reader.WaitToReadAsync(timeout.Token).AsTask().GetAwaiter().GetResult();
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested) { }
     }
 
     public void Drain()
     {
-        var idle = 0;
-
-        while (idle < 2)
+        while (true)
         {
-            var delivered = false;
-
-            while (_inbox.Reader.TryRead(out var message))
-            {
-                Deliver(message);
-                delivered = true;
-            }
-
-            var executed = _scheduler.TryRunNext();
-
-            if (!delivered && !executed)
-                idle++;
-            else
-                idle = 0;
+            PumpInbox();
+            if (!_scheduler.TryRunNext())
+                return;
         }
     }
 
-    private void Deliver(WorkerMessage message)
+    private void PumpInbox()
     {
-        if (!_slots.TryGetValue(message.MatchId, out var slot))
-            return;
+        for (var i = 0; i < _batchSize; i++)
+        {
+            if (_pending is null && !_inbox.Reader.TryRead(out _pending))
+                return;
 
-        slot.Receive(message.Command);
-        _scheduler.NotifyReady(slot);
+            var slot = _pending.Slot;
+            var received = slot.Receive(_pending.Command);
+            _scheduler.NotifyReady(slot);
+            // Keep the oldest undelivered message until a quantum makes room.
+            if (!received)
+                return;
+            _pending = null;
+        }
     }
 
-    private sealed record WorkerMessage(string MatchId, ICommand Command);
+    private sealed record WorkerMessage(MatchSlot Slot, ICommand Command);
 }
