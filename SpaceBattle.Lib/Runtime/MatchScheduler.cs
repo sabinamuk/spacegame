@@ -5,21 +5,33 @@ public sealed class MatchScheduler
     private readonly Queue<MatchSlot> _ready = new();
     private readonly HashSet<MatchSlot> _queued = new(ReferenceEqualityComparer.Instance);
 
-    public bool HasWork => _ready.Count > 0;
+    public bool HasWork
+    {
+        get { lock (_ready) return _ready.Count > 0; }
+    }
 
     public void NotifyReady(MatchSlot slot)
     {
         ArgumentNullException.ThrowIfNull(slot);
 
-        if (slot.HasWork && _queued.Add(slot))
-            _ready.Enqueue(slot);
+        lock (_ready)
+        {
+            if (slot.HasWork && _queued.Add(slot))
+                _ready.Enqueue(slot);
+        }
     }
 
     public bool TryRunNext()
     {
-        while (_ready.TryDequeue(out var slot))
+        while (true)
         {
-            _queued.Remove(slot);
+            MatchSlot? slot;
+            lock (_ready)
+            {
+                if (!_ready.TryDequeue(out slot))
+                    return false;
+                _queued.Remove(slot);
+            }
 
             if (!slot.HasWork)
                 continue;
@@ -28,7 +40,5 @@ public sealed class MatchScheduler
             NotifyReady(slot);
             return true;
         }
-
-        return false;
     }
 }
