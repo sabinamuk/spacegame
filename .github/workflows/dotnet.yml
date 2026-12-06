@@ -44,32 +44,19 @@ jobs:
         -targetdir:"coveragereport" \
         -reporttypes:"HtmlInline;MarkdownSummaryGithub"
 
-    - name: Extract coverage percentage
-      id: coverage-percentage
+    - name: Check line coverage of at least 99%
+      id: coverage
       run: |
-        COVERAGE_PERCENTAGE=$(grep -E 'Line coverage' coveragereport/SummaryGithub.md | grep -Eo '[0-9]+' | head -1)
-
-        if [ -z "$COVERAGE_PERCENTAGE" ]; then
-          COVERAGE_PERCENTAGE=0
-        fi
-
-        echo "coverage=$COVERAGE_PERCENTAGE" >> $GITHUB_OUTPUT
-        echo "Coverage: $COVERAGE_PERCENTAGE%"
-
-    - name: Set coverage status
-      id: status
-      run: |
-        COVERAGE=${{ steps.coverage-percentage.outputs.coverage }}
-        if [ $COVERAGE -ge 90 ]; then
-          echo "status=PASSED" >> $GITHUB_OUTPUT
-          echo "message= This PR meets the coverage requirement!" >> $GITHUB_OUTPUT
+        if percentage=$(python3 scripts/check_coverage.py coverage); then
+          status=PASSED
         else
-          echo "status=FAILED" >> $GITHUB_OUTPUT
-          echo "message= This PR does NOT meet the 90% coverage requirement! Please add more tests!" >> $GITHUB_OUTPUT
+          status=FAILED
         fi
+        echo "percentage=$percentage" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
 
     - name: Comment PR with coverage report
-      if: github.event_name == 'pull_request'
+      if: github.event.pull_request.head.repo.full_name == github.repository
       uses: marocchino/sticky-pull-request-comment@v2
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -79,9 +66,10 @@ jobs:
           
           | Metric | Value |
           |--------|-------|
-          | **Line Coverage** | ${{ steps.coverage-percentage.outputs.coverage }}% |
-          | **Threshold Required** | 90% |
-          | **Status** | ${{ steps.status.outputs.status }} |
+          | **Line Coverage** | ${{ steps.coverage.outputs.percentage }} |
+          | **Threshold Required** | ≥ 99% |
+          | **Status** | ${{ steps.coverage.outputs.status }} |
           
-          ${{ steps.status.outputs.message }}
-          
+    - name: Enforce coverage threshold
+      if: steps.coverage.outputs.status != 'PASSED'
+      run: exit 1
