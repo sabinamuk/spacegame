@@ -82,10 +82,31 @@ public sealed class ServerPool
         }
     }
 
+    internal void ReleaseAll()
+    {
+        lock (_gate)
+        {
+            foreach (var node in _nodes.Values)
+                foreach (var matchId in node.Matches.Keys.ToArray())
+                    Release(matchId);
+        }
+    }
+
     public string? FindHost(string matchId)
     {
         lock (_gate)
             return Directory(matchId).GetValueOrDefault(matchId)?.NodeId;
+    }
+
+    internal RoutingResult DeliverLocal(string nodeId, string matchId, ICommand command)
+    {
+        lock (_gate)
+        {
+            var placement = Directory(matchId).GetValueOrDefault(matchId);
+            return placement?.NodeId == nodeId
+                ? placement.Worker.TryEnqueue(matchId, command)
+                : RoutingResult.MatchNotFound;
+        }
     }
 
     private sealed record Placement(string NodeId, MatchWorker Worker);
