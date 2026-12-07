@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace SpaceBattle.Lib.Values;
 
@@ -22,14 +22,15 @@ public readonly record struct Heading
 
     public static Heading West => new(3);
 
-    public (int Dx, int Dy) ToVector() => Value switch
+    private static readonly (int Dx, int Dy)[] Vectors =
     {
-        0 => (0, -1),
-        1 => (1, 0),
-        2 => (0, 1),
-        3 => (-1, 0),
-        _ => throw new ArgumentOutOfRangeException(nameof(Value), "Heading must be between 0 and 3.")
+        (0, -1),
+        (1, 0),
+        (0, 1),
+        (-1, 0)
     };
+
+    public (int Dx, int Dy) ToVector() => Vectors[Value];
 
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

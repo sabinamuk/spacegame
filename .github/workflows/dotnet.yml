@@ -44,7 +44,7 @@ jobs:
         -targetdir:"coveragereport" \
         -reporttypes:"HtmlInline;MarkdownSummaryGithub"
 
-    - name: Check line coverage of at least 99%
+    - name: Check line coverage of at least 100%
       id: coverage
       run: |
         if percentage=$(python3 scripts/check_coverage.py coverage); then
@@ -67,7 +67,7 @@ jobs:
           | Metric | Value |
           |--------|-------|
           | **Line Coverage** | ${{ steps.coverage.outputs.percentage }} |
-          | **Threshold Required** | ≥ 99% |
+          | **Threshold Required** | 100% |
           | **Status** | ${{ steps.coverage.outputs.status }} |
           
     - name: Enforce coverage threshold

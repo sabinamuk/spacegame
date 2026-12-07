@@ -1,4 +1,4 @@
-"""Check the team's 99% line-coverage threshold using a Coverlet Cobertura report."""
+"""Check the team's 100% line-coverage threshold using a Coverlet Cobertura report."""
 
 import argparse
 from pathlib import Path
@@ -22,7 +22,7 @@ def main():
     if not 0 <= covered <= total or total == 0:
         parser.error("Invalid line counters in the coverage report.")
     print(f"{100 * covered / total:.2f}%")
-    return 0 if covered * 100 >= total * 99 else 1
+    return 0 if covered == total else 1
 
 
 if __name__ == "__main__":
