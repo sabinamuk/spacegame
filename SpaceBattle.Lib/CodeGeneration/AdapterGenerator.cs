@@ -181,9 +181,6 @@ public sealed class AdapterGenerator
         {
             if (property.GetIndexParameters().Length > 0)
                 throw new ArgumentException($"Indexer '{property.Name}' is not supported.", nameof(interfaceType));
-
-            if (!property.CanRead && !property.CanWrite)
-                throw new ArgumentException($"Property '{property.Name}' has no accessors.", nameof(interfaceType));
         }
     }
 }
