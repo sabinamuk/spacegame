@@ -70,3 +70,17 @@ ConsentRequested | Ready | Allocated → Cancelled
 ## Read model
 
 `MatchStatusView`: состояние, число принявших, идентификатор сервера, причина отмены. Пересобирается из событий.
+
+## Реализация
+
+- `IMatchContext` / `MatchContext` — зависимости фичи: store, timer, allocator, events, factory, rules.
+- `InMemoryMatchStore` — матчи, игроки и read model в property-bag; доступ через сгенерированные адаптеры `IMatch`, `IMatchPlayer`, `IMatchStatusView`; стратегии свойств регистрирует `MatchAdapters`.
+- `MatchTimer` — обёртка над `IScheduler`: один таймер на матч, повторная постановка отменяет предыдущий.
+- `ServerPoolMatchAllocator` — мост к `ServerPool`: создаёт слот матча, возвращает узел, освобождает матч.
+- `EventBus` — подписка и публикация событий по типу.
+- `MatchCommands.cs` — восемь команд.
+- `MatchHandlers.cs` — шесть политик и `MatchStatusProjection`.
+- Таймер согласия ставится в `RequestMatchConsentCommand`, гасится в `PlayersReadyHandler` и `MatchCancelledHandler`.
+- `CancelMatchCommand` после `Started` бросает исключение; повторная отмена идемпотентна.
+
+Сквозной сценарий проверяется через `Endpoint`, `MatchWorker` и квант: `MatchEndpointTests`.
