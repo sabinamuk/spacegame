@@ -1,58 +1,105 @@
 # Трассируемость
 
-Таблица связывает карточку из event storming с классом и тестом. Заполняется по мере реализации; строка без класса — не сделано.
+Таблица связывает карточку из event storming с классом и тестом. Статусы: «план» — ещё не реализовано, «сделано» — есть класс и тест.
 
-## Подготовка матча
-
-| Карточка | Класс | Тест | Статус |
-|---|---|---|---|
-| Создать матч (команда) | `CreateMatchCommand` | `CreateMatchTests` | план |
-| Матч создан (событие) | `MatchCreated` | `MatchFlowTests` | план |
-| Запросить согласие (команда) | `RequestMatchConsentCommand` | `ConsentTests` | план |
-| Согласие запрошено (событие) | `MatchConsentRequested` | `ConsentTests` | план |
-| Принять матч (команда) | `AcceptMatchCommand` | `AcceptMatchTests` | план |
-| Игрок принял матч (событие) | `PlayerAcceptedMatch` | `AcceptMatchTests` | план |
-| Проверить готовность (команда) | `CheckPlayersReadyCommand` | `ReadyTests` | план |
-| Игроки готовы (событие) | `PlayersReady` | `ReadyTests` | план |
-| Выделить сервер (команда) | `AllocateServerCommand` | `AllocationTests` | план |
-| Сервер выделен (событие) | `ServerAllocated` | `AllocationTests` | план |
-| Начать матч (команда) | `StartMatchCommand` | `StartMatchTests` | план |
-| Матч начат (событие) | `MatchStarted` | `StartMatchTests` | план |
-| Отменить матч (команда) | `CancelMatchCommand` | `CancelTests` | план |
-| Матч отменён (событие) | `MatchCancelled` | `CancelTests` | план |
-| 20 секунд — отменить (политика) | `TimeoutConsentCommand` | `TimeoutTests` | план |
-| Время согласия истекло (событие) | `ConsentTimedOut` | `TimeoutTests` | план |
-| Нет свободного сервера (политика) | `NoFreeServerPolicy` | `AllocationTests` | план |
-
-## Симуляция
+## Подготовка матча (сделано)
 
 | Карточка | Класс | Тест | Статус |
 |---|---|---|---|
-| Создать корабль | `SpawnShipCommand` | `SpawnShipTests` | план |
-| Повернуть корабль | `TurnShipCommand` | `TurnShipTests` | план |
-| Шаг симуляции | `TickCommand` | `TickTests` | план |
-| Корабль переместился | `ShipMoved` | `TickTests` | план |
-| Столкновение кораблей | `ShipsCollided` | `CollisionTests` | план |
-| Выстрел по курсу (без цели) | `FireCommand` | `FireTests` | план |
-| Снаряд создан | `ShotFired` | `FireTests` | план |
-| Снаряд летит | `ProjectileMoved` | `ProjectileTests` | план |
-| Попадание снаряда | `ProjectileHit` | `ProjectileTests` | план |
-| Снаряд истёк | `ProjectileExpired` | `ProjectileTests` | план |
-| Урон | `ApplyDamageCommand` | `DamageTests` | план |
+| Создать матч | `CreateMatchCommand` | `MatchFlowTests` | сделано |
+| Матч создан | `MatchCreated` | `MatchFlowTests` | сделано |
+| Запросить согласие | `RequestMatchConsentCommand` | `MatchFlowTests` | сделано |
+| Согласие запрошено | `MatchConsentRequested` | `MatchFlowTests` | сделано |
+| Принять матч | `AcceptMatchCommand` | `MatchFlowTests` | сделано |
+| Игрок принял матч | `PlayerAcceptedMatch` | `MatchFlowTests` | сделано |
+| Проверить готовность | `CheckPlayersReadyCommand` | `MatchFlowTests` | сделано |
+| Игроки готовы | `PlayersReady` | `MatchFlowTests` | сделано |
+| Выделить сервер | `AllocateServerCommand` | `MatchFlowTests` | сделано |
+| Сервер выделен | `ServerAllocated` | `MatchFlowTests` | сделано |
+| Начать матч | `StartMatchCommand` | `MatchFlowTests` | сделано |
+| Матч начат | `MatchStarted` | `MatchFlowTests` | сделано |
+| Отменить матч | `CancelMatchCommand` | `MatchFlowTests` | сделано |
+| Матч отменён | `MatchCancelled` | `MatchFlowTests` | сделано |
+| 20 секунд — отменить | `TimeoutConsentCommand` | `MatchFlowTests` | сделано |
+| Время согласия истекло | `ConsentTimedOut` | `MatchFlowTests` | сделано |
+| Нет свободного сервера | `Allocation` в `MatchFlowTests` | `MatchFlowTests` | сделано |
+
+## Игровой процесс (план)
+
+| Карточка | Класс | Тест | Статус |
+|---|---|---|---|
+| Подготовить поле | `PrepareGameFieldCommand` | `FieldTests` | план |
+| Игровое поле подготовлено | `FieldPrepared` | `FieldTests` | план |
+| Купить корабль | `BuyShipCommand` | `BuyShipTests` | план |
+| Средства списаны | `FundsWithdrawn` | `BuyShipTests` | план |
+| Покупка отклонена | `PurchaseRejected` | `BuyShipTests` | план |
+| Заспавнить корабль | `SpawnShipCommand` | `SpawnShipTests` | план |
+| Корабль заспавнен | `ShipSpawned` | `SpawnShipTests` | план |
+| Выстрелить | `FireCommand` | `FireTests` | план |
+| Выстрел произведён | `ShotFired` | `FireTests` | план |
+| Отказано: перезарядка или патроны | `ShotRejected` | `FireTests` | план |
+| Нанести урон | `ApplyDamageCommand` | `DamageTests` | план |
+| Корабль получил урон | `DamageApplied` | `DamageTests` | план |
 | Корабль уничтожен | `DestroyShipCommand` | `DestroyTests` | план |
+| Произвести доход | `ProduceIncomeCommand` | `IncomeTests` | план |
+| Источник произвёл доход | `IncomeProduced` | `IncomeTests` | план |
+| Зачислить доход | `AccreditIncomeCommand` | `IncomeTests` | план |
+| Средства зачислены | `IncomeAccredited` | `IncomeTests` | план |
+| Захватить территорию | `CaptureTerritoryCommand` | `CaptureTests` | план |
+| Территория захвачена | `TerritoryCaptured` | `CaptureTests` | план |
+| Игрок потерял территорию | `TerritoryLost` | `CaptureTests` | план |
+| Сменить владельца источника | `ChangeIncomeSourceOwnerCommand` | `CaptureTests` | план |
+| Владелец источника сменился | `IncomeSourceOwnerChanged` | `CaptureTests` | план |
+| Исключить игрока | `EliminatePlayerCommand` | `EliminateTests` | план |
+| Игрок выбыл из матча | `PlayerEliminated` | `EliminateTests` | план |
+| Остался последний игрок | `FinishMatchCommand` | `FinishTests` | план |
+| Завершить матч | `FinishMatchCommand` | `FinishTests` | план |
+| Матч завершён | `MatchFinished` | `FinishTests` | план |
+| Через N минут — завершить матч | `FinishMatchCommand` | `FinishTests` | план |
 
-## Инфраструктура
+## Игровая инфраструктура (план)
 
-| Требование | Класс | Тест | Статус |
+| Карточка | Класс | Тест | Статус |
 |---|---|---|---|
-| Генерация адаптера | `AdapterGenerator` | `AdapterGeneratorTests` | план |
-| Генерация регистраций | `CommandRegistrationGenerator` | `RegistrationTests` | план |
-| Очередь SPSC | `CommandQueue` | `CommandQueueTests` | план |
-| Квант | `MatchSlot` | `QuantumTests` | план |
-| Маршрутизация | `MessageRouter` | `RouterTests` | план |
-| Пул и аллокация | `ServerPool` | `AllocationTests` | план |
-| Мягкая остановка | `WorkerThread` | `SoftStopTests` | план |
-| Жёсткая остановка | `WorkerThread` | `HardStopTests` | план |
+| Выделить сервер | `ServerPool` | `ServerAllocationTests` | сделано |
+| Нет свободных серверов | `ServerPool` | `ServerAllocationTests` | сделано |
+| Когда нет свободных серверов — отменить матч | `AllocateServerCommand` | `MatchFlowTests` | сделано |
+| Начать вывод сервера | `BeginServerDrainCommand` | `DrainTests` | план |
+| Сервер в режиме вывода | `ServerDrainRequested` | `DrainTests` | план |
+| Снять матч с сервера | `PauseMatchCommand` | `MigrationTests` | план |
+| Когда сервер освободился — остановить сервер | `StopServerCommand` | `DrainTests` | план |
+| Сервер остановлен | `ServerStopped` | `DrainTests` | план |
+| Сервер недоступен | `MarkServerUnavailableCommand` | `UnavailableTests` | план |
+| Принять сервер недоступным | `ServerUnavailable` | `UnavailableTests` | план |
+| Остановить немедленно | `StopServerImmediatelyCommand` | `HardStopTests` | план |
+| Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `SnapshotTests` | план |
+| Снапшот матча сохранён | `MatchSnapshotSaved` | `SnapshotTests` | план |
+| Начать миграцию матча | `BeginMigrationCommand` | `MigrationTests` | план |
+| Миграция начата | `MigrationStarted` | `MigrationTests` | план |
+| Приостановить матч | `PauseMatchCommand` | `MigrationTests` | план |
+| Матч приостановлен | `MatchPaused` | `MigrationTests` | план |
+| Выделить целевой сервер | `AllocateTargetServerCommand` | `MigrationTests` | план |
+| Целевой сервер выделен | `TargetServerAllocated` | `MigrationTests` | план |
+| Восстановить матч из снапшота | `RestoreMatchCommand` | `MigrationTests` | план |
+| Матч восстановлен | `MatchRestored` | `MigrationTests` | план |
+| Возобновить матч | `ResumeMatchCommand` | `MigrationTests` | план |
+| Матч возобновлён | `MatchResumed` | `MigrationTests` | план |
+| Завершить миграцию | `FinishMigrationCommand` | `MigrationTests` | план |
+| Миграция завершена | `MigrationFinished` | `MigrationTests` | план |
+| Восстановление не удалось | `FailMigrationCommand` | `MigrationTests` | план |
+| Прервать матч | `AbortMatchCommand` | `MigrationTests` | план |
+| Матч прерван | `MatchAborted` | `MigrationTests` | план |
+
+## Рейтинг (план)
+
+| Карточка | Класс | Тест | Статус |
+|---|---|---|---|
+| Сохранить результат матча | `SaveMatchResultCommand` | `RatingTests` | план |
+| Результат матча сохранён | `MatchResultSaved` | `RatingTests` | план |
+| Рассчитать изменение ELO игрока | `RecalculateEloCommand` | `EloTests` | план |
+| ELO профиля изменён | `EloChanged` | `EloTests` | план |
+| Лидерборд | `LeaderboardProjection` | `LeaderboardTests` | план |
+| Все игроки могут просмотреть лидерборд | `LeaderboardProjection` | `LeaderboardTests` | план |
 
 ## Правило
 
