@@ -1,0 +1,3 @@
+// {{CommandName}} -> {{RegistrationKey}}
+App.Ioc.Resolve<App.ICommand>("IoC.Register", "{{RegistrationKey}}",
+    (object[] args) => new {{CommandType}}({{ConstructorArguments}})).Execute();
