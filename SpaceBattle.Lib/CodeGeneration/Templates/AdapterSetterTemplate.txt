@@ -1,0 +1,1 @@
+            set => PropertyAccess.Set<{{PropertyType}}>(_item, "{{Key}}", value);

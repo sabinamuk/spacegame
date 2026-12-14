@@ -17,14 +17,16 @@ public sealed class AdapterGenerator
 
     public Type GetOrCreate(Type interfaceType)
     {
-        Validate(interfaceType);
-        return _cache.GetOrAdd(interfaceType, Build);
+        var model = AdapterModelBuilder.Build(interfaceType);
+        return _cache.GetOrAdd(interfaceType, _ => Build(model));
     }
 
     public object Create(Type interfaceType, IDictionary<string, object> item) =>
         Activator.CreateInstance(GetOrCreate(interfaceType), item)!;
 
     public T Create<T>(IDictionary<string, object> item) where T : class => (T)Create(typeof(T), item);
+
+    public string GetSource(Type interfaceType) => new AdapterSourceGenerator().Generate(interfaceType);
 
     private static ModuleBuilder CreateModule()
     {
@@ -34,16 +36,12 @@ public sealed class AdapterGenerator
             .DefineDynamicModule("Main");
     }
 
-    private static Type Build(Type interfaceType)
+    private static Type Build(AdapterModel model)
     {
-        var name = "SpaceBattle.Lib.Generated."
-                   + Sanitize(interfaceType)
-                   + "_"
-                   + Interlocked.Increment(ref _counter)
-                   + "Adapter";
+        var name = "SpaceBattle.Lib.Generated." + model.AdapterClassName + "_" + Interlocked.Increment(ref _counter);
 
         var typeBuilder = Module.DefineType(name, TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.Class);
-        typeBuilder.AddInterfaceImplementation(interfaceType);
+        typeBuilder.AddInterfaceImplementation(model.InterfaceType);
 
         var itemField = typeBuilder.DefineField(
             "_item",
@@ -52,8 +50,8 @@ public sealed class AdapterGenerator
 
         BuildConstructor(typeBuilder, itemField);
 
-        foreach (var property in interfaceType.GetProperties())
-            BuildProperty(typeBuilder, interfaceType, property, itemField);
+        foreach (var property in model.Properties)
+            BuildProperty(typeBuilder, model.InterfaceType, property, itemField);
 
         return typeBuilder.CreateType()!;
     }
@@ -86,10 +84,10 @@ public sealed class AdapterGenerator
     private static void BuildProperty(
         TypeBuilder typeBuilder,
         Type interfaceType,
-        PropertyInfo property,
+        AdapterPropertyModel property,
         FieldBuilder itemField)
     {
-        var key = $"Properties.{interfaceType.FullName}.{property.Name}";
+        var propertyInfo = interfaceType.GetProperty(property.Name)!;
         var propertyBuilder = typeBuilder.DefineProperty(
             property.Name,
             PropertyAttributes.None,
@@ -97,17 +95,17 @@ public sealed class AdapterGenerator
             Type.EmptyTypes);
 
         if (property.CanRead)
-            BuildGetter(typeBuilder, property, itemField, key, propertyBuilder);
+            BuildGetter(typeBuilder, propertyInfo, property, itemField, propertyBuilder);
 
         if (property.CanWrite)
-            BuildSetter(typeBuilder, property, itemField, key, propertyBuilder);
+            BuildSetter(typeBuilder, propertyInfo, property, itemField, propertyBuilder);
     }
 
     private static void BuildGetter(
         TypeBuilder typeBuilder,
-        PropertyInfo property,
+        PropertyInfo propertyInfo,
+        AdapterPropertyModel property,
         FieldBuilder itemField,
-        string key,
         PropertyBuilder propertyBuilder)
     {
         var getter = typeBuilder.DefineMethod(
@@ -120,19 +118,19 @@ public sealed class AdapterGenerator
         var il = getter.GetILGenerator();
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, itemField);
-        il.Emit(OpCodes.Ldstr, key);
+        il.Emit(OpCodes.Ldstr, property.GetKey);
         il.Emit(OpCodes.Call, typeof(PropertyAccess).GetMethod(nameof(PropertyAccess.Get))!.MakeGenericMethod(property.PropertyType));
         il.Emit(OpCodes.Ret);
 
         propertyBuilder.SetGetMethod(getter);
-        typeBuilder.DefineMethodOverride(getter, property.GetGetMethod()!);
+        typeBuilder.DefineMethodOverride(getter, propertyInfo.GetGetMethod()!);
     }
 
     private static void BuildSetter(
         TypeBuilder typeBuilder,
-        PropertyInfo property,
+        PropertyInfo propertyInfo,
+        AdapterPropertyModel property,
         FieldBuilder itemField,
-        string key,
         PropertyBuilder propertyBuilder)
     {
         var setter = typeBuilder.DefineMethod(
@@ -145,45 +143,12 @@ public sealed class AdapterGenerator
         var il = setter.GetILGenerator();
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, itemField);
-        il.Emit(OpCodes.Ldstr, key);
+        il.Emit(OpCodes.Ldstr, property.SetKey);
         il.Emit(OpCodes.Ldarg_1);
         il.Emit(OpCodes.Call, typeof(PropertyAccess).GetMethod(nameof(PropertyAccess.Set))!.MakeGenericMethod(property.PropertyType));
         il.Emit(OpCodes.Ret);
 
         propertyBuilder.SetSetMethod(setter);
-        typeBuilder.DefineMethodOverride(setter, property.GetSetMethod()!);
-    }
-
-    private static string Sanitize(Type interfaceType) =>
-        interfaceType.FullName!.Replace('+', '_').Replace('.', '_');
-
-    private static void Validate(Type interfaceType)
-    {
-        if (!interfaceType.IsInterface)
-            throw new ArgumentException("Target type must be an interface.", nameof(interfaceType));
-
-        if (interfaceType.IsGenericType)
-            throw new ArgumentException("Generic interfaces are not supported.", nameof(interfaceType));
-
-        if (interfaceType.GetInterfaces().Length > 0)
-            throw new ArgumentException("Interface inheritance is not supported.", nameof(interfaceType));
-
-        if (interfaceType.GetEvents().Length > 0)
-            throw new ArgumentException("Events are not supported; adapters describe properties only.", nameof(interfaceType));
-
-        foreach (var method in interfaceType.GetMethods())
-        {
-            if (!method.IsSpecialName)
-                throw new ArgumentException($"Method '{method.Name}' is not supported; adapters describe properties only.", nameof(interfaceType));
-        }
-
-        foreach (var property in interfaceType.GetProperties())
-        {
-            if (property.GetIndexParameters().Length > 0)
-                throw new ArgumentException($"Indexer '{property.Name}' is not supported.", nameof(interfaceType));
-
-            if (!property.CanRead && !property.CanWrite)
-                throw new ArgumentException($"Property '{property.Name}' has no accessors.", nameof(interfaceType));
-        }
+        typeBuilder.DefineMethodOverride(setter, propertyInfo.GetSetMethod()!);
     }
 }
