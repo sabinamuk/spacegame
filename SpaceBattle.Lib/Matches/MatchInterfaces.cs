@@ -4,7 +4,7 @@ public interface IMatch
 {
     string Id { get; set; }
 
-    string State { get; set; }
+    MatchState State { get; set; }
 
     string[] Players { get; set; }
 
@@ -24,7 +24,7 @@ public interface IMatchStatusView
 {
     string MatchId { get; set; }
 
-    string State { get; set; }
+    MatchState State { get; set; }
 
     int AcceptedCount { get; set; }
 
