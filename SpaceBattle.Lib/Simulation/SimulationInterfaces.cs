@@ -9,6 +9,10 @@ public interface IField
     string[] Ships { get; set; }
 
     string[] Projectiles { get; set; }
+
+    string[] Territories { get; set; }
+
+    string[] IncomeSources { get; set; }
 }
 
 public interface IShip

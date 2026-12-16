@@ -1,4 +1,4 @@
-﻿using SpaceBattle.Lib.Configuration;
+using SpaceBattle.Lib.Configuration;
 
 namespace SpaceBattle.Tests.Configuration;
 
@@ -21,5 +21,10 @@ public class GameRulesTests
         Assert.Equal(2, rules.MinPlayers);
         Assert.Equal(8, rules.MaxPlayers);
         Assert.Equal(TimeSpan.FromSeconds(20), rules.ConsentTimeout);
+        Assert.Equal(300, rules.StartingFunds);
+        Assert.Equal(100, rules.ShipPrice);
+        Assert.Equal(50, rules.IncomeAmount);
+        Assert.Equal(TimeSpan.FromSeconds(30), rules.IncomeInterval);
+        Assert.Equal(TimeSpan.FromMinutes(10), rules.MatchDuration);
     }
 }

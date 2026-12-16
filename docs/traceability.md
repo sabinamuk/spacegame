@@ -24,12 +24,12 @@
 | Время согласия истекло | `ConsentTimedOut` | `MatchFlowTests` | сделано |
 | Нет свободного сервера | `Allocation` в `MatchFlowTests` | `MatchFlowTests` | сделано |
 
-## Игровой процесс (план)
+## Игровой процесс (M7 сделано, остальное план)
 
 | Карточка | Класс | Тест | Статус |
 |---|---|---|---|
-| Подготовить поле | `PrepareGameFieldCommand` | `FieldTests` | план |
-| Игровое поле подготовлено | `FieldPrepared` | `FieldTests` | план |
+| Подготовить поле | `PrepareGameFieldCommand` | `GameplayFlowTests` | сделано |
+| Игровое поле подготовлено | `FieldPrepared` | `GameplayFlowTests` | сделано |
 | Купить корабль | `BuyShipCommand` | `BuyShipTests` | план |
 | Средства списаны | `FundsWithdrawn` | `BuyShipTests` | план |
 | Покупка отклонена | `PurchaseRejected` | `BuyShipTests` | план |
@@ -41,15 +41,15 @@
 | Нанести урон | `ApplyDamageCommand` | `DamageTests` | план |
 | Корабль получил урон | `DamageApplied` | `DamageTests` | план |
 | Корабль уничтожен | `DestroyShipCommand` | `DestroyTests` | план |
-| Произвести доход | `ProduceIncomeCommand` | `IncomeTests` | план |
-| Источник произвёл доход | `IncomeProduced` | `IncomeTests` | план |
-| Зачислить доход | `AccreditIncomeCommand` | `IncomeTests` | план |
-| Средства зачислены | `IncomeAccredited` | `IncomeTests` | план |
-| Захватить территорию | `CaptureTerritoryCommand` | `CaptureTests` | план |
-| Территория захвачена | `TerritoryCaptured` | `CaptureTests` | план |
-| Игрок потерял территорию | `TerritoryLost` | `CaptureTests` | план |
-| Сменить владельца источника | `ChangeIncomeSourceOwnerCommand` | `CaptureTests` | план |
-| Владелец источника сменился | `IncomeSourceOwnerChanged` | `CaptureTests` | план |
+| Произвести доход | `ProduceIncomeCommand` | `GameplayFlowTests` | сделано |
+| Источник произвёл доход | `IncomeProduced` | `GameplayFlowTests` | сделано |
+| Зачислить доход | `AccreditIncomeCommand` | `GameplayFlowTests` | сделано |
+| Средства зачислены | `IncomeAccredited` | `GameplayFlowTests` | сделано |
+| Захватить территорию | `CaptureTerritoryCommand` | `GameplayFlowTests` | сделано |
+| Территория захвачена | `TerritoryCaptured` | `GameplayFlowTests` | сделано |
+| Игрок потерял территорию | `TerritoryLost` | `GameplayFlowTests` | сделано |
+| Сменить владельца источника | `ChangeIncomeSourceOwnerCommand` | `GameplayFlowTests` | сделано |
+| Владелец источника сменился | `IncomeSourceOwnerChanged` | `GameplayFlowTests` | сделано |
 | Исключить игрока | `EliminatePlayerCommand` | `EliminateTests` | план |
 | Игрок выбыл из матча | `PlayerEliminated` | `EliminateTests` | план |
 | Остался последний игрок | `FinishMatchCommand` | `FinishTests` | план |
