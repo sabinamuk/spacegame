@@ -80,4 +80,69 @@ public sealed class Account : IAccount
     public string PlayerId { get; }
 
     public Money Balance { get; set; }
+
+    public bool Eliminated { get; set; }
+}
+
+public sealed class Ship : IShip
+{
+    public Ship(string id, string ownerId, int x, int y, int heading, int hp, int ammo)
+    {
+        Id = id;
+        OwnerId = ownerId;
+        X = x;
+        Y = y;
+        Heading = heading;
+        Hp = hp;
+        Ammo = ammo;
+    }
+
+    public string Id { get; set; }
+
+    public string OwnerId { get; set; }
+
+    public int X { get; set; }
+
+    public int Y { get; set; }
+
+    public int Heading { get; set; }
+
+    public int Hp { get; set; }
+
+    public int Ammo { get; set; }
+
+    public int Cooldown { get; set; }
+
+    public bool Destroyed { get; set; }
+}
+
+public sealed class Projectile : IProjectile
+{
+    public Projectile(string id, string ownerId, int x, int y, int dx, int dy, int damage, int ttl)
+    {
+        Id = id;
+        OwnerId = ownerId;
+        X = x;
+        Y = y;
+        Dx = dx;
+        Dy = dy;
+        Damage = damage;
+        Ttl = ttl;
+    }
+
+    public string Id { get; set; }
+
+    public string OwnerId { get; set; }
+
+    public int X { get; set; }
+
+    public int Y { get; set; }
+
+    public int Dx { get; set; }
+
+    public int Dy { get; set; }
+
+    public int Damage { get; set; }
+
+    public int Ttl { get; set; }
 }

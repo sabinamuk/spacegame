@@ -72,14 +72,97 @@ public sealed class InMemoryGameplayStore : IGameplayStore
 
     public IReadOnlyList<IAccount> GetAccounts(string matchId) => Game(matchId).Accounts.Values.ToList();
 
+    public IShip CreateShip(string matchId, string ownerId, int x, int y, int heading, GameRules rules)
+    {
+        var game = Game(matchId);
+        var id = $"ship-{game.NextShipId++}";
+        var ship = new Ship(id, ownerId, x, y, heading, rules.ShipHp, rules.AmmoPerShip);
+        game.Ships.Add(id, ship);
+        game.Field.Ships = game.Ships.Keys.ToArray();
+        return ship;
+    }
+
+    public IReadOnlyList<IShip> GetShips(string matchId) => Game(matchId).Ships.Values.ToList();
+
+    public IShip GetShip(string matchId, string shipId) =>
+        Game(matchId).Ships.TryGetValue(shipId, out var ship)
+            ? ship
+            : throw new KeyNotFoundException($"Ship '{shipId}' is not part of match '{matchId}'.");
+
+    public void RemoveShip(string matchId, string shipId)
+    {
+        var game = Game(matchId);
+
+        if (game.Ships.Remove(shipId))
+            game.Field.Ships = game.Ships.Keys.ToArray();
+    }
+
+    public IProjectile CreateProjectile(
+        string matchId,
+        string ownerId,
+        int x,
+        int y,
+        int dx,
+        int dy,
+        int damage,
+        int ttl)
+    {
+        var game = Game(matchId);
+        var id = $"projectile-{game.NextProjectileId++}";
+        var projectile = new Projectile(id, ownerId, x, y, dx, dy, damage, ttl);
+        game.Projectiles.Add(id, projectile);
+        game.Field.Projectiles = game.Projectiles.Keys.ToArray();
+        return projectile;
+    }
+
+    public IReadOnlyList<IProjectile> GetProjectiles(string matchId) => Game(matchId).Projectiles.Values.ToList();
+
+    public IProjectile GetProjectile(string matchId, string projectileId) =>
+        Game(matchId).Projectiles.TryGetValue(projectileId, out var projectile)
+            ? projectile
+            : throw new KeyNotFoundException($"Projectile '{projectileId}' is not part of match '{matchId}'.");
+
+    public void RemoveProjectile(string matchId, string projectileId)
+    {
+        var game = Game(matchId);
+
+        if (game.Projectiles.Remove(projectileId))
+            game.Field.Projectiles = game.Projectiles.Keys.ToArray();
+    }
+
     private GameState Game(string matchId) =>
         _games.TryGetValue(matchId, out var game)
             ? game
             : throw new KeyNotFoundException($"Field for match '{matchId}' is not prepared.");
 
-    private sealed record GameState(
-        IField Field,
-        IReadOnlyDictionary<string, ITerritory> Territories,
-        IReadOnlyDictionary<string, IIncomeSource> Sources,
-        IReadOnlyDictionary<string, IAccount> Accounts);
+    private sealed class GameState
+    {
+        public GameState(
+            IField field,
+            IReadOnlyDictionary<string, ITerritory> territories,
+            IReadOnlyDictionary<string, IIncomeSource> sources,
+            IReadOnlyDictionary<string, IAccount> accounts)
+        {
+            Field = field;
+            Territories = territories;
+            Sources = sources;
+            Accounts = accounts;
+        }
+
+        public IField Field { get; }
+
+        public IReadOnlyDictionary<string, ITerritory> Territories { get; }
+
+        public IReadOnlyDictionary<string, IIncomeSource> Sources { get; }
+
+        public IReadOnlyDictionary<string, IAccount> Accounts { get; }
+
+        public Dictionary<string, IShip> Ships { get; } = new(StringComparer.Ordinal);
+
+        public Dictionary<string, IProjectile> Projectiles { get; } = new(StringComparer.Ordinal);
+
+        public int NextShipId { get; set; } = 1;
+
+        public int NextProjectileId { get; set; } = 1;
+    }
 }

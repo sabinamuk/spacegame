@@ -9,8 +9,9 @@ namespace SpaceBattle.Tests.Simulation;
 
 public sealed class GameplayFeature
 {
-    public GameplayFeature()
+    public GameplayFeature(GameRules? rules = null)
     {
+        Rules = rules ?? GameRules.Default;
         Match = new MatchFeature();
         Gameplay = new InMemoryGameplayStore();
         Context = new GameplayContext(
@@ -19,7 +20,7 @@ public sealed class GameplayFeature
             Match.Timer,
             Match.Bus,
             Match.Commands,
-            GameRules.Default);
+            Rules);
 
         new CommandRegistrationGenerator().Register(
             typeof(PrepareGameFieldCommand).Assembly,
@@ -28,9 +29,19 @@ public sealed class GameplayFeature
         Bus.Subscribe<MatchStarted>(new MatchStartedHandler(Context));
         Bus.Subscribe<FieldPrepared>(new FieldPreparedHandler(Context));
         Bus.Subscribe<TerritoryCaptured>(new TerritoryCapturedHandler(Context));
+        Bus.Subscribe<TerritoryLost>(new TerritoryLostHandler(Context));
         Bus.Subscribe<IncomeProduced>(new IncomeProducedHandler(Context));
         Bus.Subscribe<MatchCancelled>(new GameplayMatchCancelledHandler(Context));
+        Bus.Subscribe<FundsWithdrawn>(new FundsWithdrawnHandler(Context));
+        Bus.Subscribe<ProjectileHit>(new ProjectileHitHandler(Context));
+        Bus.Subscribe<ShipsCollided>(new ShipsCollidedHandler(Context));
+        Bus.Subscribe<DamageApplied>(new DamageAppliedHandler(Context));
+        Bus.Subscribe<PlayerEliminated>(new PlayerEliminatedHandler(Context));
+        Bus.Subscribe<MatchTimeExpired>(new MatchTimeExpiredHandler(Context));
+        Bus.Subscribe<MatchFinished>(new MatchFinishedHandler(Context));
     }
+
+    public GameRules Rules { get; }
 
     public MatchFeature Match { get; }
 

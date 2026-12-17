@@ -4,6 +4,7 @@ using SpaceBattle.Lib.Commands;
 using SpaceBattle.Lib.Configuration;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Runtime;
+using SpaceBattle.Lib.Simulation;
 
 namespace SpaceBattle.Tests.Matches;
 
@@ -93,6 +94,7 @@ public sealed class MatchFeature
         bus.Subscribe<MatchStarted>(projection);
         bus.Subscribe<MatchCancelled>(projection);
         bus.Subscribe<ConsentTimedOut>(projection);
+        bus.Subscribe<MatchFinished>(projection);
     }
 
     public InMemoryMatchStore Store { get; }

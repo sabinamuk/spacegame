@@ -1,4 +1,5 @@
 using SpaceBattle.Lib;
+using SpaceBattle.Lib.Configuration;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Simulation;
 using SpaceBattle.Lib.Values;
@@ -15,7 +16,7 @@ public class GameplayFlowTests
         var match = feature.StartMatch("m1", "p1", "p2");
 
         Assert.Equal(MatchState.Started, match.State);
-        Assert.Equal(2, feature.Match.Scheduler.Pending);
+        Assert.Equal(3, feature.Match.Scheduler.Pending);
 
         var field = feature.Gameplay.GetField("m1");
         Assert.Equal(10, field.Width);
@@ -54,7 +55,7 @@ public class GameplayFlowTests
 
         feature.Match.Scheduler.Advance(TimeSpan.FromSeconds(30));
         Assert.Equal(new Money(400), feature.Gameplay.GetAccount("m1", "p1").Balance);
-        Assert.Equal(2, feature.Match.Scheduler.Pending);
+        Assert.Equal(3, feature.Match.Scheduler.Pending);
     }
 
     [Fact]
@@ -70,7 +71,9 @@ public class GameplayFlowTests
             feature.Match.Scheduler.Advance(TimeSpan.FromSeconds(30));
 
         Assert.Equal(1, expired);
-        Assert.Equal(new Money(1300), feature.Gameplay.GetAccount("m1", "p1").Balance);
+        Assert.Equal(new Money(1250), feature.Gameplay.GetAccount("m1", "p1").Balance);
+        Assert.Equal(MatchState.Finished, feature.Match.Store.GetMatch("m1").State);
+        Assert.Equal(0, feature.Match.Scheduler.Pending);
     }
 
     [Fact]
@@ -80,15 +83,13 @@ public class GameplayFlowTests
         var match = feature.StartMatch("m1", "p1", "p2");
         var territory = feature.Gameplay.GetTerritory("m1", "t-0-0");
         var p2 = feature.Gameplay.GetAccount("m1", "p2");
+        feature.Gameplay.CreateShip("m1", "p2", 0, 0, 0, feature.Rules);
 
         feature.Context.Factory.Create("Commands.CaptureTerritoryCommand", match, territory, p2, feature.Context).Execute();
 
         Assert.Equal("p2", territory.OwnerId);
         Assert.Equal("p2", feature.Gameplay.GetIncomeSource("m1", "s-0-0").OwnerId);
-
-        feature.Context.Factory.Create("Commands.CaptureTerritoryCommand", match, territory, p2, feature.Context).Execute();
-
-        Assert.Equal("p2", territory.OwnerId);
+        Assert.Equal(MatchState.Finished, match.State);
     }
 
     [Fact]
@@ -99,7 +100,10 @@ public class GameplayFlowTests
         var p1 = feature.Gameplay.GetAccount("m1", "p1");
         var neutral = feature.Gameplay.GetTerritory("m1", "t-2-0");
         var foreign = feature.Gameplay.GetTerritory("m1", "t-1-0");
+        feature.Gameplay.CreateShip("m1", "p1", 2, 0, 0, feature.Rules);
+        feature.Gameplay.CreateShip("m1", "p1", 1, 0, 0, feature.Rules);
 
+        feature.Context.Factory.Create("Commands.CaptureTerritoryCommand", match, neutral, p1, feature.Context).Execute();
         feature.Context.Factory.Create("Commands.CaptureTerritoryCommand", match, neutral, p1, feature.Context).Execute();
         feature.Context.Factory.Create("Commands.CaptureTerritoryCommand", match, foreign, p1, feature.Context).Execute();
 
@@ -113,7 +117,7 @@ public class GameplayFlowTests
     {
         var feature = new GameplayFeature();
         feature.StartMatch("m1", "p1", "p2");
-        Assert.Equal(2, feature.Match.Scheduler.Pending);
+        Assert.Equal(3, feature.Match.Scheduler.Pending);
 
         feature.Bus.Publish(new MatchCancelled("m1", "aborted"));
 

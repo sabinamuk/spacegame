@@ -2,7 +2,14 @@ using System.Globalization;
 
 namespace SpaceBattle.Lib.Values;
 
-public readonly record struct Heading
+public interface IHeading
+{
+    int Value { get; }
+
+    (int Dx, int Dy) ToVector();
+}
+
+public readonly record struct Heading : IHeading
 {
     public int Value { get; }
 

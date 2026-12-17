@@ -7,6 +7,7 @@ public enum MatchState
     Ready,
     Allocated,
     Started,
+    Finished,
     Cancelled
 }
 
@@ -19,7 +20,8 @@ public static class MatchStateMachine
             [MatchState.ConsentRequested] = new[] { MatchState.Ready, MatchState.Cancelled },
             [MatchState.Ready] = new[] { MatchState.Allocated, MatchState.Cancelled },
             [MatchState.Allocated] = new[] { MatchState.Started, MatchState.Cancelled },
-            [MatchState.Started] = Array.Empty<MatchState>(),
+            [MatchState.Started] = new[] { MatchState.Finished },
+            [MatchState.Finished] = Array.Empty<MatchState>(),
             [MatchState.Cancelled] = Array.Empty<MatchState>()
         };
 

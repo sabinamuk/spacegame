@@ -24,23 +24,24 @@
 | Время согласия истекло | `ConsentTimedOut` | `MatchFlowTests` | сделано |
 | Нет свободного сервера | `Allocation` в `MatchFlowTests` | `MatchFlowTests` | сделано |
 
-## Игровой процесс (M7 сделано, остальное план)
+## Игровой процесс (M7–M8 сделано)
 
 | Карточка | Класс | Тест | Статус |
 |---|---|---|---|
 | Подготовить поле | `PrepareGameFieldCommand` | `GameplayFlowTests` | сделано |
 | Игровое поле подготовлено | `FieldPrepared` | `GameplayFlowTests` | сделано |
-| Купить корабль | `BuyShipCommand` | `BuyShipTests` | план |
-| Средства списаны | `FundsWithdrawn` | `BuyShipTests` | план |
-| Покупка отклонена | `PurchaseRejected` | `BuyShipTests` | план |
-| Заспавнить корабль | `SpawnShipCommand` | `SpawnShipTests` | план |
-| Корабль заспавнен | `ShipSpawned` | `SpawnShipTests` | план |
-| Выстрелить | `FireCommand` | `FireTests` | план |
-| Выстрел произведён | `ShotFired` | `FireTests` | план |
-| Отказано: перезарядка или патроны | `ShotRejected` | `FireTests` | план |
-| Нанести урон | `ApplyDamageCommand` | `DamageTests` | план |
-| Корабль получил урон | `DamageApplied` | `DamageTests` | план |
-| Корабль уничтожен | `DestroyShipCommand` | `DestroyTests` | план |
+| Купить корабль | `BuyShipCommand` | `ShipCombatTests` | сделано |
+| Средства списаны | `FundsWithdrawn` | `ShipCombatTests` | сделано |
+| Покупка отклонена | `PurchaseRejected` | `ShipCombatTests` | сделано |
+| Заспавнить корабль | `SpawnShipCommand` | `ShipCombatTests` | сделано |
+| Корабль заспавнен | `ShipSpawned` | `ShipCombatTests` | сделано |
+| Повернуть корабль | `TurnShipCommand` | `ShipCombatTests` | сделано |
+| Выстрелить | `FireCommand` | `ShipCombatTests` | сделано |
+| Выстрел произведён | `ShotFired` | `ShipCombatTests` | сделано |
+| Отказано: перезарядка или патроны | `ShotRejected` | `ShipCombatTests` | сделано |
+| Нанести урон | `ApplyDamageCommand` | `ShipCombatTests` | сделано |
+| Корабль получил урон | `DamageApplied` | `ShipCombatTests` | сделано |
+| Корабль уничтожен | `DestroyShipCommand` | `ShipCombatTests` | сделано |
 | Произвести доход | `ProduceIncomeCommand` | `GameplayFlowTests` | сделано |
 | Источник произвёл доход | `IncomeProduced` | `GameplayFlowTests` | сделано |
 | Зачислить доход | `AccreditIncomeCommand` | `GameplayFlowTests` | сделано |
@@ -50,12 +51,12 @@
 | Игрок потерял территорию | `TerritoryLost` | `GameplayFlowTests` | сделано |
 | Сменить владельца источника | `ChangeIncomeSourceOwnerCommand` | `GameplayFlowTests` | сделано |
 | Владелец источника сменился | `IncomeSourceOwnerChanged` | `GameplayFlowTests` | сделано |
-| Исключить игрока | `EliminatePlayerCommand` | `EliminateTests` | план |
-| Игрок выбыл из матча | `PlayerEliminated` | `EliminateTests` | план |
-| Остался последний игрок | `FinishMatchCommand` | `FinishTests` | план |
-| Завершить матч | `FinishMatchCommand` | `FinishTests` | план |
-| Матч завершён | `MatchFinished` | `FinishTests` | план |
-| Через N минут — завершить матч | `FinishMatchCommand` | `FinishTests` | план |
+| Исключить игрока | `EliminatePlayerCommand` | `EliminationAndFinishTests` | сделано |
+| Игрок выбыл из матча | `PlayerEliminated` | `EliminationAndFinishTests` | сделано |
+| Остался последний игрок | `FinishMatchCommand` | `EliminationAndFinishTests` | сделано |
+| Завершить матч | `FinishMatchCommand` | `EliminationAndFinishTests` | сделано |
+| Матч завершён | `MatchFinished` | `EliminationAndFinishTests` | сделано |
+| Через N минут — завершить матч | `FinishMatchCommand` | `EliminationAndFinishTests` | сделано |
 
 ## Игровая инфраструктура (план)
 

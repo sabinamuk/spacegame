@@ -36,7 +36,16 @@ public interface IAccount
     string PlayerId { get; }
 
     Money Balance { get; set; }
+
+    bool Eliminated { get; set; }
 }
+
+public interface IDamage
+{
+    int Amount { get; }
+}
+
+public sealed record Damage(int Amount) : IDamage;
 
 public interface IGameplayStore
 {
@@ -55,6 +64,22 @@ public interface IGameplayStore
     IAccount GetAccount(string matchId, string playerId);
 
     IReadOnlyList<IAccount> GetAccounts(string matchId);
+
+    IShip CreateShip(string matchId, string ownerId, int x, int y, int heading, GameRules rules);
+
+    IReadOnlyList<IShip> GetShips(string matchId);
+
+    IShip GetShip(string matchId, string shipId);
+
+    void RemoveShip(string matchId, string shipId);
+
+    IProjectile CreateProjectile(string matchId, string ownerId, int x, int y, int dx, int dy, int damage, int ttl);
+
+    IReadOnlyList<IProjectile> GetProjectiles(string matchId);
+
+    IProjectile GetProjectile(string matchId, string projectileId);
+
+    void RemoveProjectile(string matchId, string projectileId);
 }
 
 public interface IGameplayContext
