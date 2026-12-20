@@ -177,7 +177,7 @@ public sealed class InMemoryGameplayStore : IGameplayStore
             Ships = ships.Keys.ToArray(),
             Projectiles = projectiles.Keys.ToArray()
         };
-        var game = new GameState(field, territories, incomeSources, accounts, snapshot.RemainingTime)
+        var game = new GameState(field, territories, incomeSources, accounts, snapshot.RemainingTime, ships, projectiles)
         {
             Tick = snapshot.Tick,
             NextShipId = snapshot.NextShipId,
@@ -369,13 +369,17 @@ public sealed class InMemoryGameplayStore : IGameplayStore
             IReadOnlyDictionary<string, ITerritory> territories,
             IReadOnlyDictionary<string, IIncomeSource> sources,
             IReadOnlyDictionary<string, IAccount> accounts,
-            TimeSpan remainingTime)
+            TimeSpan remainingTime,
+            Dictionary<string, IShip>? ships = null,
+            Dictionary<string, IProjectile>? projectiles = null)
         {
             Field = field;
             Territories = territories;
             Sources = sources;
             Accounts = accounts;
             RemainingTime = remainingTime;
+            Ships = ships ?? new Dictionary<string, IShip>(StringComparer.Ordinal);
+            Projectiles = projectiles ?? new Dictionary<string, IProjectile>(StringComparer.Ordinal);
         }
 
         public IField Field { get; }
@@ -390,9 +394,9 @@ public sealed class InMemoryGameplayStore : IGameplayStore
 
         public TimeSpan RemainingTime { get; set; }
 
-        public Dictionary<string, IShip> Ships { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, IShip> Ships { get; }
 
-        public Dictionary<string, IProjectile> Projectiles { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, IProjectile> Projectiles { get; }
 
         public int NextShipId { get; set; } = 1;
 
