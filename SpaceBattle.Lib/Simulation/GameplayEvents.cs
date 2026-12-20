@@ -48,6 +48,8 @@ public sealed record PlayerEliminated(string MatchId, string PlayerId) : IEvent;
 
 public sealed record MatchFinished(string MatchId, string WinnerId) : IEvent;
 
+public sealed record MatchAborted(string MatchId, string Reason) : IEvent;
+
 public static class GameplayTimerKeys
 {
     public static string Income(string matchId) => "income:" + matchId;

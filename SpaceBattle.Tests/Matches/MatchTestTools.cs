@@ -91,10 +91,12 @@ public sealed class MatchFeature
         bus.Subscribe<PlayerAcceptedMatch>(projection);
         bus.Subscribe<PlayersReady>(projection);
         bus.Subscribe<ServerAllocated>(projection);
+        bus.Subscribe<MatchServerChanged>(projection);
         bus.Subscribe<MatchStarted>(projection);
         bus.Subscribe<MatchCancelled>(projection);
         bus.Subscribe<ConsentTimedOut>(projection);
         bus.Subscribe<MatchFinished>(projection);
+        bus.Subscribe<MatchAborted>(projection);
     }
 
     public InMemoryMatchStore Store { get; }

@@ -15,6 +15,8 @@ public sealed record PlayersReady(string MatchId) : IEvent;
 
 public sealed record ServerAllocated(string MatchId, string ServerId) : IEvent;
 
+public sealed record MatchServerChanged(string MatchId, string ServerId) : IEvent;
+
 public sealed record MatchStarted(string MatchId) : IEvent;
 
 public sealed record MatchCancelled(string MatchId, string Reason) : IEvent;

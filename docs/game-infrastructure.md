@@ -13,15 +13,16 @@
 
 | Команда | Что делает | Событие |
 |---|---|---|
-| `BeginServerDrainCommand` | узел перестаёт принимать новые матчи | `ServerDrainRequested` |
-| `StopServerCommand` | узел освободился → остановить | `ServerStopped` |
-| `MarkServerUnavailableCommand` | сервер не отвечает N секунд | `ServerUnavailable` |
-| `StopServerImmediatelyCommand` | остановить немедленно по команде администратора | `ServerStopped` |
+| `BeginServerDrainCommand` | переводит узел в `Draining`, запрещая новые размещения; повторный вызов не меняет состояние | `ServerDrainRequested` |
+| `StopServerCommand` | мягко останавливает workers, переносит каждый слот на доступный узел со снимком M9 и помечает исходный узел остановленным | `ServerStopped` |
+| `MarkServerUnavailableCommand` | переводит узел в `Unavailable`, останавливает workers и переносит матчи; таймаут задаётся при создании lifecycle-контекста | `ServerUnavailable` |
+| `StopServerImmediatelyCommand` | жёстко останавливает workers, прерывает матчи, отменяет их таймеры и освобождает слоты | `ServerStopped` |
 
 Политики:
-- `ServerDrainRequested` → мигрировать каждый матч узла;
-- `ServerUnavailable` → мигрировать матчи;
-- `ServerStopped` → освободить узел и вернуть в пул, если в него можно.
+- `ServerDrainRequested` исключает узел из аллокации новых матчей и запускает таймер недоступности;
+- обычная остановка и недоступность сохраняют снимок `Started`-матча через `SaveMatchSnapshotCommand`, затем восстанавливают его через `RestoreMatchSnapshotCommand` и перемещают исходный `MatchSlot`;
+- `ServerStopped` и `ServerUnavailable` отменяют ожидающий таймер недоступности;
+- немедленная остановка переводит матч в `Aborted`, что отменяет его игровые таймеры; незавершённые команды намеренно теряются.
 
 ## Снапшоты
 

@@ -65,14 +65,15 @@
 | Выделить сервер | `ServerPool` | `ServerAllocationTests` | сделано |
 | Нет свободных серверов | `ServerPool` | `ServerAllocationTests` | сделано |
 | Когда нет свободных серверов — отменить матч | `AllocateServerCommand` | `MatchFlowTests` | сделано |
-| Начать вывод сервера | `BeginServerDrainCommand` | `DrainTests` | план |
-| Сервер в режиме вывода | `ServerDrainRequested` | `DrainTests` | план |
+| Начать вывод сервера | `BeginServerDrainCommand` | `ServerDrainTests` | сделано |
+| Сервер в режиме вывода | `ServerDrainRequested` | `ServerDrainTests` | сделано |
 | Снять матч с сервера | `PauseMatchCommand` | `MigrationTests` | план |
-| Когда сервер освободился — остановить сервер | `StopServerCommand` | `DrainTests` | план |
-| Сервер остановлен | `ServerStopped` | `DrainTests` | план |
-| Сервер недоступен | `MarkServerUnavailableCommand` | `UnavailableTests` | план |
-| Принять сервер недоступным | `ServerUnavailable` | `UnavailableTests` | план |
-| Остановить немедленно | `StopServerImmediatelyCommand` | `HardStopTests` | план |
+| Когда сервер освободился — остановить сервер | `StopServerCommand` | `ServerDrainTests` | сделано |
+| Сервер остановлен | `ServerStopped` | `ServerDrainTests` | сделано |
+| Сервер недоступен | `MarkServerUnavailableCommand` | `ServerDrainTests` | сделано |
+| Принять сервер недоступным | `ServerUnavailable` | `ServerDrainTests` | сделано |
+| Остановить немедленно | `StopServerImmediatelyCommand` | `ServerDrainTests` | сделано |
+| Немедленно прервать активный матч | `AbortMatchCommand` | `ServerDrainTests` | сделано |
 | Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `SnapshotTests` | план |
 | Снапшот матча сохранён | `MatchSnapshotSaved` | `SnapshotTests` | план |
 | Начать миграцию матча | `BeginMigrationCommand` | `MigrationTests` | план |

@@ -575,3 +575,25 @@ public sealed class FinishMatchCommand : ICommand
         _context.Events.Publish(new MatchFinished(_match.Id, winner));
     }
 }
+
+public sealed class AbortMatchCommand : ICommand
+{
+    private readonly IMatch _match;
+    private readonly IGameplayContext _context;
+
+    public AbortMatchCommand(IMatch match, IGameplayContext context)
+    {
+        _match = match ?? throw new ArgumentNullException(nameof(match));
+        _context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
+    public void Execute()
+    {
+        if (_match.State is MatchState.Finished or MatchState.Cancelled or MatchState.Aborted)
+            return;
+
+        MatchStateMachine.EnsureTransition(_match.State, MatchState.Aborted);
+        _match.State = MatchState.Aborted;
+        _context.Events.Publish(new MatchAborted(_match.Id, "Server stopped immediately"));
+    }
+}
