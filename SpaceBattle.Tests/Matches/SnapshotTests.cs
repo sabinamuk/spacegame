@@ -192,7 +192,7 @@ public class SnapshotTests
         var ship = feature.Gameplay.CreateShip("m1", "p1", 0, 5, 1, feature.Rules);
         ship.Hp = 75;
         ship.Ammo = 2;
-        ship.Cooldown = 1;
+        ship.Cooldown = 2;
         var projectile = feature.Gameplay.CreateProjectile("m1", "p1", 2, 2, 1, 0, 17, 8);
         var territory = feature.Gameplay.GetTerritory("m1", "t-0-0");
         territory.OwnerId = "p2";
