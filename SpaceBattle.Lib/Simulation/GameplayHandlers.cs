@@ -265,3 +265,21 @@ public sealed class MatchFinishedHandler : IEventHandler
         _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
     }
 }
+
+public sealed class MatchAbortedHandler : IEventHandler
+{
+    private readonly IGameplayContext _context;
+
+    public MatchAbortedHandler(IGameplayContext context)
+    {
+        _context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
+    public void Handle(IEvent domainEvent)
+    {
+        _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
+        _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
+        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
+        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
+    }
+}

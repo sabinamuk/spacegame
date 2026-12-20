@@ -41,6 +41,7 @@ public sealed class GameplayFeature
         Bus.Subscribe<PlayerEliminated>(new PlayerEliminatedHandler(Context));
         Bus.Subscribe<MatchTimeExpired>(new MatchTimeExpiredHandler(Context));
         Bus.Subscribe<MatchFinished>(new MatchFinishedHandler(Context));
+        Bus.Subscribe<MatchAborted>(new MatchAbortedHandler(Context));
     }
 
     public GameRules Rules { get; }
