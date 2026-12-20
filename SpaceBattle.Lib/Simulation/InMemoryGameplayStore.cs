@@ -4,7 +4,7 @@ using SpaceBattle.Lib.Values;
 
 namespace SpaceBattle.Lib.Simulation;
 
-public sealed class InMemoryGameplayStore : IGameplayStore
+public sealed class InMemoryGameplayStore : IMatchStateStore
 {
     private readonly Dictionary<string, GameState> _games = new(StringComparer.Ordinal);
 
@@ -130,6 +130,90 @@ public sealed class InMemoryGameplayStore : IGameplayStore
             game.Field.Projectiles = game.Projectiles.Keys.ToArray();
     }
 
+    public int GetTick(string matchId) => Game(matchId).Tick;
+
+    public void IncrementTick(string matchId) => Game(matchId).Tick = checked(Game(matchId).Tick + 1);
+
+    public void Restore(string matchId, MatchStateDto state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        var current = Game(matchId);
+        if (state.Tick < 0)
+            throw new ArgumentOutOfRangeException(nameof(state), "Snapshot tick cannot be negative.");
+        if (state.RemainingTime < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(state), "Snapshot remaining time cannot be negative.");
+        ArgumentNullException.ThrowIfNull(state.Ships);
+        ArgumentNullException.ThrowIfNull(state.Projectiles);
+        ArgumentNullException.ThrowIfNull(state.Territories);
+        ArgumentNullException.ThrowIfNull(state.IncomeSources);
+        ArgumentNullException.ThrowIfNull(state.Balances);
+
+        var territories = state.Territories.ToDictionary(
+            territory => territory.Id,
+            territory => (ITerritory)new Territory(
+                territory.Id, territory.X, territory.Y, territory.OwnerId, territory.IncomeSources.ToArray()),
+            StringComparer.Ordinal);
+        var sources = state.IncomeSources.ToDictionary(
+            source => source.Id,
+            source => (IIncomeSource)new IncomeSource(
+                source.Id, source.X, source.Y, source.OwnerId, source.Amount),
+            StringComparer.Ordinal);
+        var accounts = state.Balances.ToDictionary(
+            account => account.PlayerId,
+            account => (IAccount)new Account(account.PlayerId, new Money(account.Balance))
+            {
+                Eliminated = account.Eliminated
+            },
+            StringComparer.Ordinal);
+
+        if (!territories.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Territories.Keys) ||
+            !sources.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Sources.Keys) ||
+            !accounts.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Accounts.Keys))
+            throw new InvalidOperationException("Snapshot entities do not match the prepared match.");
+
+        var ships = state.Ships.ToDictionary(
+            ship => ship.Id,
+            ship => (IShip)new Ship(ship.Id, ship.OwnerId, ship.X, ship.Y, ship.Heading, ship.Hp, ship.Ammo)
+            {
+                Cooldown = ship.Cooldown,
+                Destroyed = ship.Destroyed
+            },
+            StringComparer.Ordinal);
+        var projectiles = state.Projectiles.ToDictionary(
+            projectile => projectile.Id,
+            projectile => (IProjectile)new Projectile(
+                projectile.Id, projectile.OwnerId, projectile.X, projectile.Y,
+                projectile.Dx, projectile.Dy, projectile.Damage, projectile.Ttl),
+            StringComparer.Ordinal);
+
+        current.Field.Territories = territories.Keys.ToArray();
+        current.Field.IncomeSources = sources.Keys.ToArray();
+        current.Field.Ships = ships.Keys.ToArray();
+        current.Field.Projectiles = projectiles.Keys.ToArray();
+
+        var restored = new GameState(current.Field, territories, sources, accounts)
+        {
+            Tick = state.Tick,
+            NextShipId = NextId(ships.Keys, "ship-"),
+            NextProjectileId = NextId(projectiles.Keys, "projectile-")
+        };
+        foreach (var ship in ships)
+            restored.Ships.Add(ship.Key, ship.Value);
+        foreach (var projectile in projectiles)
+            restored.Projectiles.Add(projectile.Key, projectile.Value);
+
+        _games[matchId] = restored;
+    }
+
+    private static int NextId(IEnumerable<string> ids, string prefix) =>
+        ids.Select(id => id.StartsWith(prefix, StringComparison.Ordinal) &&
+                         int.TryParse(id.AsSpan(prefix.Length), out var value)
+                ? value
+                : 0)
+            .DefaultIfEmpty(0)
+            .Max() + 1;
+
     private GameState Game(string matchId) =>
         _games.TryGetValue(matchId, out var game)
             ? game
@@ -164,5 +248,7 @@ public sealed class InMemoryGameplayStore : IGameplayStore
         public int NextShipId { get; set; } = 1;
 
         public int NextProjectileId { get; set; } = 1;
+
+        public int Tick { get; set; }
     }
 }

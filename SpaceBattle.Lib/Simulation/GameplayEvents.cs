@@ -55,4 +55,6 @@ public static class GameplayTimerKeys
     public static string MatchEnd(string matchId) => "match-end:" + matchId;
 
     public static string Tick(string matchId) => "tick:" + matchId;
+
+    public static string Snapshot(string matchId) => "snapshot:" + matchId;
 }

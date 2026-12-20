@@ -9,6 +9,11 @@ public interface IScheduler
     void Advance(TimeSpan delta);
 }
 
+public interface IScheduledTimeProvider
+{
+    TimeSpan GetRemainingTime(ICommand command);
+}
+
 /// Почему приоритетная очередь, а не сортировка на каждом шаге: первый вариант
 /// сканировал и сортировал все таймеры при каждом, что даёт
 /// O(n² log n) на n сработавших таймеров. В матче таймеров мало, но квадратичное
@@ -19,7 +24,7 @@ public interface IScheduler
 /// Один экземпляр команды можно запланировать только один раз: повторная постановка
 /// той же команды — ошибка, а не вторая копия таймера.
 
-public sealed class VirtualScheduler : IScheduler
+public sealed class VirtualScheduler : IScheduler, IScheduledTimeProvider
 {
     private readonly PriorityQueue<Entry, (TimeSpan Due, long Sequence)> _queue = new();
     private readonly Dictionary<ICommand, Entry> _entries = new(ReferenceEqualityComparer.Instance);
@@ -35,6 +40,15 @@ public sealed class VirtualScheduler : IScheduler
     public TimeSpan Now => _now;
 
     public int Pending => _entries.Count;
+
+    public TimeSpan GetRemainingTime(ICommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        return _entries.TryGetValue(command, out var entry)
+            ? entry.Due - _now
+            : throw new KeyNotFoundException("The command is not scheduled.");
+    }
 
     public void Schedule(TimeSpan delay, ICommand command)
     {

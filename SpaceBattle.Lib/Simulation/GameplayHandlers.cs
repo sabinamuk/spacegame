@@ -38,6 +38,9 @@ public sealed class FieldPreparedHandler : IEventHandler
 
         var expire = _context.Factory.Create("Commands.ExpireMatchTimeCommand", match, _context);
         _context.Timer.Schedule(GameplayTimerKeys.MatchEnd(domainEvent.MatchId), _context.Rules.MatchDuration, expire);
+
+        var snapshot = _context.Factory.Create("Commands.SaveMatchSnapshotCommand", match, _context);
+        _context.Timer.Schedule(GameplayTimerKeys.Snapshot(domainEvent.MatchId), _context.Rules.SnapshotInterval, snapshot);
     }
 }
 
@@ -123,6 +126,7 @@ public sealed class GameplayMatchCancelledHandler : IEventHandler
         _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
         _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
         _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
+        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
     }
 }
 
@@ -258,5 +262,6 @@ public sealed class MatchFinishedHandler : IEventHandler
         _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
         _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
         _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
+        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
     }
 }

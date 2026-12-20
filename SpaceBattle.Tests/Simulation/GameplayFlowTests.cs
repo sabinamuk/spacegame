@@ -16,7 +16,7 @@ public class GameplayFlowTests
         var match = feature.StartMatch("m1", "p1", "p2");
 
         Assert.Equal(MatchState.Started, match.State);
-        Assert.Equal(3, feature.Match.Scheduler.Pending);
+        Assert.Equal(4, feature.Match.Scheduler.Pending);
 
         var field = feature.Gameplay.GetField("m1");
         Assert.Equal(10, field.Width);
@@ -55,7 +55,7 @@ public class GameplayFlowTests
 
         feature.Match.Scheduler.Advance(TimeSpan.FromSeconds(30));
         Assert.Equal(new Money(400), feature.Gameplay.GetAccount("m1", "p1").Balance);
-        Assert.Equal(3, feature.Match.Scheduler.Pending);
+        Assert.Equal(4, feature.Match.Scheduler.Pending);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class GameplayFlowTests
     {
         var feature = new GameplayFeature();
         feature.StartMatch("m1", "p1", "p2");
-        Assert.Equal(3, feature.Match.Scheduler.Pending);
+        Assert.Equal(4, feature.Match.Scheduler.Pending);
 
         feature.Bus.Publish(new MatchCancelled("m1", "aborted"));
 

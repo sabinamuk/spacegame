@@ -7,6 +7,9 @@ public interface IMatchTimer
     void Schedule(string matchId, TimeSpan delay, ICommand command);
 
     void Cancel(string matchId);
+
+    TimeSpan GetRemainingTime(string matchId) =>
+        throw new NotSupportedException("This match timer does not expose remaining time.");
 }
 
 public sealed class MatchTimer : IMatchTimer
@@ -35,5 +38,18 @@ public sealed class MatchTimer : IMatchTimer
     {
         if (_commands.Remove(matchId, out var command))
             _scheduler.Cancel(command);
+    }
+
+    public TimeSpan GetRemainingTime(string matchId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(matchId);
+
+        if (!_commands.TryGetValue(matchId, out var command))
+            throw new KeyNotFoundException($"Timer '{matchId}' is not scheduled.");
+
+        if (_scheduler is not IScheduledTimeProvider timeProvider)
+            throw new NotSupportedException("The scheduler does not expose remaining time.");
+
+        return timeProvider.GetRemainingTime(command);
     }
 }

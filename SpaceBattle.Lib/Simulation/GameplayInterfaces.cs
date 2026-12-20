@@ -82,6 +82,20 @@ public interface IGameplayStore
     void RemoveProjectile(string matchId, string projectileId);
 }
 
+public interface IMatchStateStore : IGameplayStore
+{
+    int GetTick(string matchId);
+
+    void IncrementTick(string matchId);
+
+    void Restore(string matchId, MatchStateDto state);
+}
+
+public interface IMatchSnapshotContext
+{
+    IMatchSnapshot Snapshots { get; }
+}
+
 public interface IGameplayContext
 {
     IGameplayStore Gameplay { get; }
@@ -97,7 +111,7 @@ public interface IGameplayContext
     GameRules Rules { get; }
 }
 
-public sealed class GameplayContext : IGameplayContext
+public sealed class GameplayContext : IGameplayContext, IMatchSnapshotContext
 {
     public GameplayContext(
         IGameplayStore gameplay,
@@ -105,7 +119,8 @@ public sealed class GameplayContext : IGameplayContext
         IMatchTimer timer,
         IEventBus events,
         ICommandFactory factory,
-        GameRules rules)
+        GameRules rules,
+        IMatchSnapshot? snapshots = null)
     {
         ArgumentNullException.ThrowIfNull(gameplay);
         ArgumentNullException.ThrowIfNull(matches);
@@ -119,6 +134,7 @@ public sealed class GameplayContext : IGameplayContext
         Timer = timer;
         Events = events;
         Factory = factory;
+        Snapshots = snapshots ?? new InMemoryMatchSnapshot();
         Rules = rules;
     }
 
@@ -131,6 +147,8 @@ public sealed class GameplayContext : IGameplayContext
     public IEventBus Events { get; }
 
     public ICommandFactory Factory { get; }
+
+    public IMatchSnapshot Snapshots { get; }
 
     public GameRules Rules { get; }
 }

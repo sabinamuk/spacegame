@@ -14,13 +14,15 @@ public sealed class GameplayFeature
         Rules = rules ?? GameRules.Default;
         Match = new MatchFeature();
         Gameplay = new InMemoryGameplayStore();
+        Snapshots = new InMemoryMatchSnapshot();
         Context = new GameplayContext(
             Gameplay,
             Match.Store,
             Match.Timer,
             Match.Bus,
             Match.Commands,
-            Rules);
+            Rules,
+            Snapshots);
 
         new CommandRegistrationGenerator().Register(
             typeof(PrepareGameFieldCommand).Assembly,
@@ -46,6 +48,8 @@ public sealed class GameplayFeature
     public MatchFeature Match { get; }
 
     public InMemoryGameplayStore Gameplay { get; }
+
+    public InMemoryMatchSnapshot Snapshots { get; }
 
     public IGameplayContext Context { get; }
 

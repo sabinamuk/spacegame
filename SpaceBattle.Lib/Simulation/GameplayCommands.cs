@@ -358,9 +358,13 @@ public sealed class TickCommand : ICommand
         if (_match.State != MatchState.Started)
             return;
 
+        if (_context.Gameplay is not IMatchStateStore stateStore)
+            throw new InvalidOperationException("Gameplay store does not support match ticks.");
+
         MoveShips();
         MoveProjectiles();
         DecrementCooldowns();
+        stateStore.IncrementTick(_match.Id);
 
         var next = _context.Factory.Create("Commands.TickCommand", _match, _context);
         _context.Timer.Schedule(GameplayTimerKeys.Tick(_match.Id), _context.Rules.TickInterval, next);
