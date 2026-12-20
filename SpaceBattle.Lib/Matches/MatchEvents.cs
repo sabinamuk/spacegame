@@ -17,6 +17,8 @@ public sealed record ServerAllocated(string MatchId, string ServerId) : IEvent;
 
 public sealed record MatchStarted(string MatchId) : IEvent;
 
+public sealed record MatchSnapshotSaved(string MatchId, long Tick, DateTimeOffset CreatedAt) : IEvent;
+
 public sealed record MatchCancelled(string MatchId, string Reason) : IEvent;
 
 public sealed record ConsentTimedOut(string MatchId) : IEvent;

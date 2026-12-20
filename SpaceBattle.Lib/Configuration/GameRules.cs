@@ -24,6 +24,8 @@ public sealed class GameRules
 
     public TimeSpan TickInterval { get; init; } = TimeSpan.FromSeconds(1);
 
+    public int MatchSnapshotIntervalTicks { get; init; } = 30;
+
     public int MinPlayers { get; init; } = 2;
 
     public int MaxPlayers { get; init; } = 8;

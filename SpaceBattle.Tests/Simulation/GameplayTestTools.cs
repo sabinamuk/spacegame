@@ -1,6 +1,7 @@
 using SpaceBattle.Lib;
 using SpaceBattle.Lib.CodeGeneration;
 using SpaceBattle.Lib.Configuration;
+using SpaceBattle.Lib.Infrastructure;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Simulation;
 using SpaceBattle.Tests.Matches;
@@ -9,18 +10,20 @@ namespace SpaceBattle.Tests.Simulation;
 
 public sealed class GameplayFeature
 {
-    public GameplayFeature(GameRules? rules = null)
+    public GameplayFeature(GameRules? rules = null, IMatchSnapshot? snapshots = null)
     {
         Rules = rules ?? GameRules.Default;
         Match = new MatchFeature();
         Gameplay = new InMemoryGameplayStore();
+        Snapshots = snapshots ?? new InMemoryMatchSnapshotStore(TimeProvider.System);
         Context = new GameplayContext(
             Gameplay,
             Match.Store,
             Match.Timer,
             Match.Bus,
             Match.Commands,
-            Rules);
+            Rules,
+            Snapshots);
 
         new CommandRegistrationGenerator().Register(
             typeof(PrepareGameFieldCommand).Assembly,
@@ -46,6 +49,8 @@ public sealed class GameplayFeature
     public MatchFeature Match { get; }
 
     public InMemoryGameplayStore Gameplay { get; }
+
+    public IMatchSnapshot Snapshots { get; }
 
     public IGameplayContext Context { get; }
 

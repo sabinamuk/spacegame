@@ -101,3 +101,4 @@ CLI → JSON → Endpoint → CommandFactory → MessageRouter → узел
 | M6 | подготовка матча |
 | M7 | симуляция и CLI |
 | M8 | документация и релиз |
+| M9 | снапшоты матча |

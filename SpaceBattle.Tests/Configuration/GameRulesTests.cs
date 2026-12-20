@@ -20,6 +20,7 @@ public class GameRulesTests
         Assert.Equal(10, rules.ProjectileLifetimeTicks);
         Assert.Equal(100, rules.ShipHp);
         Assert.Equal(TimeSpan.FromSeconds(1), rules.TickInterval);
+        Assert.Equal(30, rules.MatchSnapshotIntervalTicks);
         Assert.Equal(2, rules.MinPlayers);
         Assert.Equal(8, rules.MaxPlayers);
         Assert.Equal(TimeSpan.FromSeconds(20), rules.ConsentTimeout);

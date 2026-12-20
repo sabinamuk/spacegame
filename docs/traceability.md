@@ -73,8 +73,9 @@
 | Сервер недоступен | `MarkServerUnavailableCommand` | `UnavailableTests` | план |
 | Принять сервер недоступным | `ServerUnavailable` | `UnavailableTests` | план |
 | Остановить немедленно | `StopServerImmediatelyCommand` | `HardStopTests` | план |
-| Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `SnapshotTests` | план |
-| Снапшот матча сохранён | `MatchSnapshotSaved` | `SnapshotTests` | план |
+| Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `SnapshotTests` | сделано |
+| Снапшот матча сохранён | `MatchSnapshotSaved` | `SnapshotTests` | сделано |
+| Восстановить состояние матча | `RestoreMatchSnapshotCommand` | `SnapshotTests` | сделано |
 | Начать миграцию матча | `BeginMigrationCommand` | `MigrationTests` | план |
 | Миграция начата | `MigrationStarted` | `MigrationTests` | план |
 | Приостановить матч | `PauseMatchCommand` | `MigrationTests` | план |

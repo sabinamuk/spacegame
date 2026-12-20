@@ -358,9 +358,21 @@ public sealed class TickCommand : ICommand
         if (_match.State != MatchState.Started)
             return;
 
+        if (_context.Rules.MatchSnapshotIntervalTicks <= 0)
+            throw new InvalidOperationException("Match snapshot interval must be positive.");
+
         MoveShips();
         MoveProjectiles();
         DecrementCooldowns();
+        var tick = _context.Gameplay.AdvanceTick(_match.Id, _context.Rules.TickInterval);
+
+        if (_match.State != MatchState.Started)
+            return;
+
+        if (tick % _context.Rules.MatchSnapshotIntervalTicks == 0)
+        {
+            _context.Factory.Create("Commands.SaveMatchSnapshotCommand", _match, _context).Execute();
+        }
 
         var next = _context.Factory.Create("Commands.TickCommand", _match, _context);
         _context.Timer.Schedule(GameplayTimerKeys.Tick(_match.Id), _context.Rules.TickInterval, next);

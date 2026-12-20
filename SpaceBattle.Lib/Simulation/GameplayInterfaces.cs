@@ -53,6 +53,12 @@ public interface IGameplayStore
 
     IField GetField(string matchId);
 
+    MatchStateDto CaptureState(string matchId);
+
+    void RestoreState(MatchStateDto state);
+
+    long AdvanceTick(string matchId, TimeSpan tickInterval);
+
     IReadOnlyList<ITerritory> GetTerritories(string matchId);
 
     ITerritory GetTerritory(string matchId, string territoryId);
@@ -95,6 +101,8 @@ public interface IGameplayContext
     ICommandFactory Factory { get; }
 
     GameRules Rules { get; }
+
+    IMatchSnapshot Snapshots { get; }
 }
 
 public sealed class GameplayContext : IGameplayContext
@@ -105,7 +113,8 @@ public sealed class GameplayContext : IGameplayContext
         IMatchTimer timer,
         IEventBus events,
         ICommandFactory factory,
-        GameRules rules)
+        GameRules rules,
+        IMatchSnapshot snapshots)
     {
         ArgumentNullException.ThrowIfNull(gameplay);
         ArgumentNullException.ThrowIfNull(matches);
@@ -113,6 +122,7 @@ public sealed class GameplayContext : IGameplayContext
         ArgumentNullException.ThrowIfNull(events);
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(snapshots);
 
         Gameplay = gameplay;
         Matches = matches;
@@ -120,6 +130,7 @@ public sealed class GameplayContext : IGameplayContext
         Events = events;
         Factory = factory;
         Rules = rules;
+        Snapshots = snapshots;
     }
 
     public IGameplayStore Gameplay { get; }
@@ -133,4 +144,6 @@ public sealed class GameplayContext : IGameplayContext
     public ICommandFactory Factory { get; }
 
     public GameRules Rules { get; }
+
+    public IMatchSnapshot Snapshots { get; }
 }
