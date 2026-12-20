@@ -23,6 +23,18 @@ public class MatchSchedulerTests
     }
 
     [Fact]
+    public void Skips_slot_that_loses_work_after_being_enqueued()
+    {
+        var slot = CreateSlot("m1", () => { });
+        var scheduler = new MatchScheduler();
+        scheduler.NotifyReady(slot);
+        slot.Execute();
+
+        Assert.False(scheduler.TryRunNext());
+        Assert.False(scheduler.HasWork);
+    }
+
+    [Fact]
     public void Runs_one_slot_per_call()
     {
         var first = 0;
