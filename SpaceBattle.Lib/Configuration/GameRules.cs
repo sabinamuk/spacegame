@@ -40,5 +40,7 @@ public sealed class GameRules
 
     public TimeSpan MatchDuration { get; init; } = TimeSpan.FromMinutes(10);
 
+    public TimeSpan SnapshotInterval { get; init; } = TimeSpan.FromSeconds(10);
+
     public static GameRules Default { get; } = new();
 }
