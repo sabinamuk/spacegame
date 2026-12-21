@@ -81,4 +81,29 @@ public class CheckCollisionCommandTests
 
         onCollision.Verify(c => c.Execute(), Times.Once);
     }
+
+    [Fact]
+    public void Execute_FindsTargetAlongSweptPath()
+    {
+        var shapeProvider = new ShapeProvider();
+        shapeProvider.Register(new ShapeFootprint("self", [(0, 0)]));
+        shapeProvider.Register(new ShapeFootprint("target", [(0, 0)]));
+        var hash = new SpatialHash(cellSize: 10);
+        var target = MakeCollidable("target");
+        target.Setup(c => c.GetPosition()).Returns(new Vector(30, 0));
+        hash.Add("target", target.Object);
+        var self = MakeCollidable("self");
+        self.Setup(c => c.GetPosition()).Returns(new Vector(0, 0));
+        self.Setup(c => c.GetVelocity()).Returns(new Vector(40, 0));
+        var onCollision = new Mock<ICommand>();
+
+        new CheckCollisionCommand(
+            "self",
+            self.Object,
+            hash,
+            new SweptCollisionDetector(shapeProvider),
+            onCollision.Object).Execute();
+
+        onCollision.Verify(c => c.Execute(), Times.Once);
+    }
 }

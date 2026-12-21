@@ -1,4 +1,4 @@
-﻿namespace SpaceBattle.Lib;
+namespace SpaceBattle.Lib;
 
 public class SweptCollisionDetector : ICollisionDetector
 {
@@ -11,6 +11,9 @@ public class SweptCollisionDetector : ICollisionDetector
 
     public bool Collides(ICollidable a, ICollidable b)
     {
+        CollisionDimensions.RequireTwoDimensional(a, nameof(a));
+        CollisionDimensions.RequireTwoDimensional(b, nameof(b));
+
         var cellsA = _shapes.GetShape(a.GetShapeId()).Cells;
         var cellsB = _shapes.GetShape(b.GetShapeId()).Cells;
 
@@ -37,24 +40,85 @@ public class SweptCollisionDetector : ICollisionDetector
 
     internal static bool SegmentHitsCell(float sx, float sy, float ex, float ey, int cx, int cy)
     {
-        var (tEnterX, tExitX) = SlabInterval(sx, ex - sx, cx, cx + 1);
-        var (tEnterY, tExitY) = SlabInterval(sy, ey - sy, cy, cy + 1);
-
-        float tEnter = Math.Max(tEnterX, tEnterY);
-        float tExit = Math.Min(tExitX, tExitY);
-
-        return tEnter <= tExit && tExit >= 0f && tEnter <= 1f;
+        var x = AxisInterval(sx, ex, cx, cx + 1);
+        var y = AxisInterval(sy, ey, cy, cy + 1);
+        var time = Intersect(Intersect(new Interval(0, 1, true, true, false), x), y);
+        return !time.IsEmpty;
     }
 
-    private static (float Enter, float Exit) SlabInterval(float s, float d, float min, float max)
+    private static Interval AxisInterval(float start, float end, float min, float max)
     {
-        if (MathF.Abs(d) < 1e-6f)
-            return s >= min && s < max
-                ? (float.NegativeInfinity, float.PositiveInfinity)
-                : (float.PositiveInfinity, float.NegativeInfinity);
+        var delta = end - start;
 
-        float t1 = (min - s) / d;
-        float t2 = (max - s) / d;
-        return d < 0 ? (t2, t1) : (t1, t2);
+        if (MathF.Abs(delta) < 1e-6f)
+        {
+            return start >= min && start < max
+                ? new Interval(float.NegativeInfinity, float.PositiveInfinity, true, true, false)
+                : Interval.Empty;
+        }
+
+        if (delta > 0)
+            return new Interval((min - start) / delta, (max - start) / delta, true, false, false);
+
+        return new Interval((max - start) / delta, (min - start) / delta, false, true, false);
+    }
+
+    private static Interval Intersect(Interval a, Interval b)
+    {
+        if (a.IsEmpty || b.IsEmpty)
+            return Interval.Empty;
+
+        float lower;
+        bool lowerInclusive;
+
+        if (a.Lower > b.Lower)
+        {
+            lower = a.Lower;
+            lowerInclusive = a.LowerInclusive;
+        }
+        else if (b.Lower > a.Lower)
+        {
+            lower = b.Lower;
+            lowerInclusive = b.LowerInclusive;
+        }
+        else
+        {
+            lower = a.Lower;
+            lowerInclusive = a.LowerInclusive && b.LowerInclusive;
+        }
+
+        float upper;
+        bool upperInclusive;
+
+        if (a.Upper < b.Upper)
+        {
+            upper = a.Upper;
+            upperInclusive = a.UpperInclusive;
+        }
+        else if (b.Upper < a.Upper)
+        {
+            upper = b.Upper;
+            upperInclusive = b.UpperInclusive;
+        }
+        else
+        {
+            upper = a.Upper;
+            upperInclusive = a.UpperInclusive && b.UpperInclusive;
+        }
+
+        if (lower < upper || (lower == upper && lowerInclusive && upperInclusive))
+            return new Interval(lower, upper, lowerInclusive, upperInclusive, false);
+
+        return Interval.Empty;
+    }
+
+    private readonly record struct Interval(
+        float Lower,
+        float Upper,
+        bool LowerInclusive,
+        bool UpperInclusive,
+        bool IsEmpty)
+    {
+        public static Interval Empty { get; } = new(0, 0, false, false, true);
     }
 }

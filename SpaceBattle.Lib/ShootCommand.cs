@@ -29,11 +29,19 @@ public class ShootCommand : ICommand
 
         repository.Set(torpedoId, torpedo);
 
-        Ioc.Resolve<ICommand>("Actions.Start", new Dictionary<string, object>
+        try
         {
-            ["operationType"] = "Move",
-            ["queue"] = queue,
-            ["gameObject"] = torpedo
-        }).Execute();
+            Ioc.Resolve<ICommand>("Actions.Start", new Dictionary<string, object>
+            {
+                ["operationType"] = "Move",
+                ["queue"] = queue,
+                ["gameObject"] = torpedo
+            }).Execute();
+        }
+        catch
+        {
+            repository.Remove(torpedoId);
+            throw;
+        }
     }
 }

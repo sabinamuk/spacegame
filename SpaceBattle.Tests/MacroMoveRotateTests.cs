@@ -1,3 +1,4 @@
+using Moq;
 using SpaceBattle.Lib;
 using Ioc = App.Ioc;
 
@@ -31,5 +32,20 @@ public class MacroMoveRotateTests
         new RegisterIoCDependencyMacroMoveRotate().Execute();
 
         Assert.ThrowsAny<Exception>(() => Ioc.Resolve<ICommand>("Macro.Move"));
+    }
+
+    [Fact]
+    public void MacroRotate_Resolves_Registered_Command()
+    {
+        Ioc.Resolve<App.ICommand>("IoC.Register", "Specs.Rotate",
+            (object[] _) => new List<string> { "Commands.Rotate" }
+        ).Execute();
+        Ioc.Resolve<App.ICommand>("IoC.Register", "Commands.Rotate",
+            (object[] _) => new Mock<ICommand>().Object
+        ).Execute();
+
+        new RegisterIoCDependencyMacroMoveRotate().Execute();
+
+        Assert.IsType<MacroCommand>(Ioc.Resolve<ICommand>("Macro.Rotate"));
     }
 }

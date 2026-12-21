@@ -6,7 +6,10 @@ public class Vector
 
     public Vector(params int[] coordinates)
     {
-        _coordinates = coordinates ?? throw new ArgumentNullException(nameof(coordinates));
+        if (coordinates is null)
+            throw new ArgumentNullException(nameof(coordinates));
+
+        _coordinates = (int[])coordinates.Clone();
     }
 
     public int this[int index] => _coordinates[index];

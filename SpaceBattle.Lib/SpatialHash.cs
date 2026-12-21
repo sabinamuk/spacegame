@@ -1,6 +1,6 @@
 namespace SpaceBattle.Lib;
 
-public class SpatialHash : ISpatialHash
+public class SpatialHash : ISweptSpatialHash
 {
     private readonly int _cellSize;
     private readonly Dictionary<(int, int), List<(string Id, ICollidable Collidable)>> _cells = new();
@@ -11,9 +11,13 @@ public class SpatialHash : ISpatialHash
         _cellSize = cellSize;
     }
 
-    private (int, int) GetCell(Vector pos) =>
-        ((int)Math.Floor((double)pos[0] / _cellSize),
-         (int)Math.Floor((double)pos[1] / _cellSize));
+    private (int, int) GetCell(Vector pos)
+    {
+        CollisionDimensions.RequireTwoDimensional(pos, nameof(pos));
+
+        return ((int)Math.Floor((double)pos[0] / _cellSize),
+                (int)Math.Floor((double)pos[1] / _cellSize));
+    }
 
     public void Add(string id, ICollidable obj)
     {
@@ -32,13 +36,23 @@ public class SpatialHash : ISpatialHash
         _idToCell.Remove(id);
     }
 
-    public IEnumerable<(string Id, ICollidable Collidable)> GetNearby(Vector position)
+    public IEnumerable<(string Id, ICollidable Collidable)> GetNearby(Vector position) =>
+        GetNearby(position, position);
+
+    public IEnumerable<(string Id, ICollidable Collidable)> GetNearby(Vector from, Vector to)
     {
-        var (cx, cy) = GetCell(position);
-        for (var dx = -1; dx <= 1; dx++)
-            for (var dy = -1; dy <= 1; dy++)
+        var (fromX, fromY) = GetCell(from);
+        var (toX, toY) = GetCell(to);
+
+        var minX = Math.Min(fromX, toX) - 1;
+        var maxX = Math.Max(fromX, toX) + 1;
+        var minY = Math.Min(fromY, toY) - 1;
+        var maxY = Math.Max(fromY, toY) + 1;
+
+        for (var x = minX; x <= maxX; x++)
+            for (var y = minY; y <= maxY; y++)
             {
-                if (_cells.TryGetValue((cx + dx, cy + dy), out var list))
+                if (_cells.TryGetValue((x, y), out var list))
                     foreach (var entry in list)
                         yield return entry;
             }

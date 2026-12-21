@@ -17,7 +17,7 @@ public class StartCommand : ICommand
         var queue = (ICommandReceiver)_order["queue"];
         var gameObject = (IDictionary<string, object>)_order["gameObject"];
 
-        var macro = Ioc.Resolve<ICommand>("Macro." + opType);
+        var macro = Ioc.Resolve<ICommand>("Macro." + opType, gameObject);
 
         var injectable = Ioc.Resolve<CommandInjectableCommand>("Commands.CommandInjectable");
         injectable.Inject(macro);
