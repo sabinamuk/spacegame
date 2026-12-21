@@ -63,6 +63,7 @@ dotnet test SpaceBattle.Tests/SpaceBattle.Tests.csproj
 |---|---|
 | [docs/index.md](docs/index.md) | навигация по вики |
 | [docs/plan.md](docs/plan.md) | план: границы, этапы, риски, допущения |
+| [AI_INSTRUCTIONS.md](AI_INSTRUCTIONS.md) | реальные промпты ИИ и их привязка к задачам/коммитам |
 | [docs/architecture.md](docs/architecture.md) | слои, поток команды, топология scope |
 | [docs/codegen.md](docs/codegen.md) | генерация адаптеров и регистраций |
 | [docs/server.md](docs/server.md) | воркеры, кванты, планировщик, остановка |

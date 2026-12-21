@@ -24,7 +24,12 @@ public class CheckCollisionCommand : ICommand
 
     public void Execute()
     {
-        foreach (var (id, other) in _spatialHash.GetNearby(_self.GetPosition()))
+        var position = _self.GetPosition();
+        var candidates = _spatialHash is ISweptSpatialHash sweptSpatialHash
+            ? sweptSpatialHash.GetNearby(position, position + _self.GetVelocity())
+            : _spatialHash.GetNearby(position);
+
+        foreach (var (id, other) in candidates)
         {
             if (id == _selfId)
                 continue;

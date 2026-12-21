@@ -11,6 +11,9 @@ public class CollisionDetector : ICollisionDetector
 
     public bool Collides(ICollidable a, ICollidable b)
     {
+        CollisionDimensions.RequireTwoDimensional(a, nameof(a));
+        CollisionDimensions.RequireTwoDimensional(b, nameof(b));
+
         int relX = b.GetPosition()[0] - a.GetPosition()[0];
         int relY = b.GetPosition()[1] - a.GetPosition()[1];
         int relVX = b.GetVelocity()[0] - a.GetVelocity()[0];

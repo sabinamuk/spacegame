@@ -74,4 +74,36 @@ public class SpatialHashTests
 
         Assert.Null(ex);
     }
+
+    [Fact]
+    public void GetNearby_AlongPath_ReturnsObjectAcrossCells()
+    {
+        var hash = new SpatialHash(cellSize: 10);
+        var obj = MakeAt(30, 0);
+        hash.Add("obj1", obj.Object);
+
+        var nearby = hash.GetNearby(new Vector(0, 0), new Vector(40, 0)).ToList();
+
+        Assert.Contains(nearby, entry => entry.Id == "obj1");
+    }
+
+    [Fact]
+    public void GetNearby_RejectsNonTwoDimensionalPosition()
+    {
+        var hash = new SpatialHash(cellSize: 10);
+        var obj = new Mock<ICollidable>();
+        obj.Setup(c => c.GetPosition()).Returns(new Vector(1, 2, 3));
+        obj.Setup(c => c.GetVelocity()).Returns(new Vector(0, 0, 0));
+
+        Assert.Throws<ArgumentException>(() => hash.Add("obj1", obj.Object));
+        Assert.Throws<ArgumentException>(() => hash.GetNearby(new Vector(1, 2, 3)).ToList());
+    }
+
+    [Fact]
+    public void GetNearby_NullPosition_Throws()
+    {
+        var hash = new SpatialHash(cellSize: 10);
+
+        Assert.Throws<ArgumentNullException>(() => hash.GetNearby((Vector)null!).ToList());
+    }
 }

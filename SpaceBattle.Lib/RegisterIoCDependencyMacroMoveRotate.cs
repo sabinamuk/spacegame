@@ -6,16 +6,16 @@ public class RegisterIoCDependencyMacroMoveRotate : ICommand
 {
     public void Execute()
     {
-        Ioc.Resolve<App.ICommand>("IoC.Register", "Macro.Move", (object[] _) =>
+        Ioc.Resolve<App.ICommand>("IoC.Register", "Macro.Move", (object[] args) =>
         {
             var strategy = new CreateMacroCommandStrategy("Move");
-            return strategy.Resolve(new object[0]);
+            return strategy.Resolve(args);
         }).Execute();
 
-        Ioc.Resolve<App.ICommand>("IoC.Register", "Macro.Rotate", (object[] _) =>
+        Ioc.Resolve<App.ICommand>("IoC.Register", "Macro.Rotate", (object[] args) =>
         {
             var strategy = new CreateMacroCommandStrategy("Rotate");
-            return strategy.Resolve(new object[0]);
+            return strategy.Resolve(args);
         }).Execute();
     }
 }

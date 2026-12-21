@@ -60,4 +60,23 @@ public class VectorTests
 
         Assert.NotEqual(0, hash);
     }
+
+    [Fact]
+    public void Constructor_CopiesInputArray()
+    {
+        var coordinates = new[] { 1, 2 };
+        var vector = new Vector(coordinates);
+
+        coordinates[0] = 9;
+
+        Assert.Equal(1, vector[0]);
+        Assert.Equal(new Vector(1, 2), vector);
+        Assert.Equal(new Vector(1, 2).GetHashCode(), vector.GetHashCode());
+    }
+
+    [Fact]
+    public void Constructor_NullArray_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => new Vector((int[])null!));
+    }
 }
