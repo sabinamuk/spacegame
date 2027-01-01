@@ -21,7 +21,7 @@ public sealed partial class ServerPool
             var transfer = new Transfer(this, placement, migrator);
             try
             {
-                new BeginMigrationCommand(transfer).Execute();
+                migrator.Factory.Create("Commands.BeginMigrationCommand", transfer).Execute();
                 return transfer.Committed;
             }
             finally

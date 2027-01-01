@@ -36,18 +36,13 @@ public sealed class BeginMigrationCommand(IMigrationContext context) : ICommand
         try
         {
             context.Migrator.Publish(new MigrationStarted(context.MatchId, context.SourceId));
-            new MacroCommand([
-                new PauseMatchCommand(context),
-                new AllocateTargetServerCommand(context),
-                new RestoreMatchCommand(context),
-                new ResumeMatchCommand(context),
-                new FinishMigrationCommand(context)
-            ]).Execute();
+            context.Migrator.Factory.Create("Commands.MatchMigration", context).Execute();
         }
         // Subscribers cannot roll back ownership after the slot has moved.
         catch (Exception error) when (!context.Committed)
         {
-            new FailMigrationCommand(context, new CancellationReason(error.Message)).Execute();
+            context.Migrator.Factory.Create("Commands.FailMigrationCommand",
+                context, new CancellationReason(error.Message)).Execute();
         }
     }
 }

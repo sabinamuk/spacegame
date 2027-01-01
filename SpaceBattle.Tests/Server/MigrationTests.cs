@@ -1,6 +1,5 @@
 using Moq;
 using SpaceBattle.Lib;
-using SpaceBattle.Lib.CodeGeneration;
 using SpaceBattle.Lib.Commands;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Runtime;
@@ -257,10 +256,10 @@ public class MigrationTests
     [Fact]
     public void Generated_command_rejects_replay_of_the_same_request()
     {
-        new CommandRegistrationGenerator().Register(typeof(BeginMigrationCommand).Assembly,
-            type => type.Namespace == "SpaceBattle.Lib.Server");
+        var migrator = new Mock<IServerMatchMigrator>();
+        migrator.SetupGet(m => m.Factory).Returns(_game.Context.Factory);
         var context = new Mock<IMigrationContext>();
-        context.SetupGet(c => c.Migrator).Returns(new Mock<IServerMatchMigrator>().Object);
+        context.SetupGet(c => c.Migrator).Returns(migrator.Object);
         var command = _game.Match.Commands.Create("Commands.BeginMigrationCommand", context.Object);
         command.Execute();
         Assert.Throws<InvalidOperationException>(command.Execute);

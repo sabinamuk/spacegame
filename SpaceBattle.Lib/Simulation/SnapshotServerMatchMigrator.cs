@@ -1,3 +1,4 @@
+using SpaceBattle.Lib.Commands;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Server;
 
@@ -11,6 +12,8 @@ public sealed class SnapshotServerMatchMigrator : IServerMatchMigrator
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
+
+    public ICommandFactory Factory => _context.Factory;
 
     public void Publish(IEvent domainEvent) => _context.Events.Publish(domainEvent);
 
@@ -28,14 +31,14 @@ public sealed class SnapshotServerMatchMigrator : IServerMatchMigrator
     {
         var match = _context.Matches.GetMatch(matchId);
         if (match.State == MatchState.Started)
-            new RestoreMatchSnapshotCommand(match, _context).RestoreState();
+            MatchSnapshotRestoration.RestoreState(match, _context);
     }
 
     public void Resume(string matchId, string targetNodeId)
     {
         var match = _context.Matches.GetMatch(matchId);
         if (match.State == MatchState.Started)
-            new RestoreMatchSnapshotCommand(match, _context).ResumeTimers();
+            MatchSnapshotRestoration.ResumeTimers(match, _context);
 
         match.ServerId = targetNodeId;
     }
