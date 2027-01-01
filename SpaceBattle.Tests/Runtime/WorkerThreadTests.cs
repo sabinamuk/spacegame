@@ -34,6 +34,25 @@ public class WorkerThreadTests
     }
 
     [Fact]
+    public void Hard_stop_during_a_quantum_leaves_the_next_batch_for_transfer()
+    {
+        var executor = new CommandExecutor(new RecordingErrorHandler());
+        var slot = new MatchSlot("m", 1, TimeSpan.FromSeconds(1), new ManualTimeProvider(), executor);
+        var worker = new MatchWorker([slot], executor, batchSize: 1);
+        var thread = new WorkerThread(worker);
+        var remaining = 0;
+        worker.TryEnqueue("m", new ActionCommand(thread.HardStop));
+        worker.TryEnqueue("m", new ActionCommand(() => remaining++));
+
+        thread.Start();
+
+        Assert.True(thread.Join(TimeSpan.FromSeconds(5)));
+        Assert.Equal(0, remaining);
+        worker.Drain();
+        Assert.Equal(1, remaining);
+    }
+
+    [Fact]
     public void Join_returns_false_while_thread_is_running()
     {
         var worker = CreateWorker(out _, () => { });

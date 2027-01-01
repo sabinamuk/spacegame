@@ -10,8 +10,8 @@
 
 | Этап | Ветка | Что изменилось | Проверка |
 |---|---|---|---|
-| [M11](game-infrastructure.md) | `11-match-migration` | Добавили перенос на границе кванта, резервирование узла, восстановление очереди и прерывание при сбое. [ADR-0011](adr/0011-match-migration.md) | `MigrationTests`, `ServerDrainTests`. Всего 306 тестов, 100% строк |
-| [M12](rating.md) | `12-rating` | Связали финиш с историей, расчётом ELO по местам и лидербордом. Исключили прерванные матчи. [ADR-0012](adr/0012-rating.md) | `RatingTests`, `EloTests`, `LeaderboardTests`. Всего 330 тестов, 100% строк |
+| [M11](game-infrastructure.md) | `11-match-migration` | Добавили перенос на границе кванта, резервирование узла, восстановление очереди и прерывание при сбое. [ADR-0011](adr/0011-match-migration.md) | `MigrationTests`, `ServerDrainTests`. Всего 309 тестов, 100% строк |
+| [M12](rating.md) | `12-rating` | Связали финиш с историей, расчётом ELO по местам и лидербордом. Исключили прерванные матчи. [ADR-0012](adr/0012-rating.md) | `RatingTests`, `EloTests`, `LeaderboardTests`. Всего 333 теста, 100% строк |
 
 ## 1. Точка старта после M6
 

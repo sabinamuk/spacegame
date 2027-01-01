@@ -75,6 +75,38 @@ public class MatchWorkerTests
         Assert.Equal(2, executed);
     }
 
+    [Fact]
+    public void Idle_worker_wakes_on_input_and_executes_it_in_the_next_quantum()
+    {
+        var worker = CreateWorker(out _);
+        var executed = 0;
+        var idle = new Thread(() => worker.RunIteration(TimeSpan.FromSeconds(30))) { IsBackground = true };
+        idle.Start();
+
+        // Sending before the worker enters its wait exercises a different path.
+        Assert.True(SpinWait.SpinUntil(
+            () => idle.ThreadState.HasFlag(ThreadState.WaitSleepJoin), TimeSpan.FromSeconds(5)));
+        Assert.Equal(RoutingResult.Accepted, worker.TryEnqueue("m1", new ActionCommand(() => executed++)));
+        Assert.True(idle.Join(TimeSpan.FromSeconds(5)));
+        Assert.Equal(0, executed);
+
+        worker.RunIteration(TimeSpan.Zero);
+        Assert.Equal(1, executed);
+    }
+
+    [Fact]
+    public void Idle_timeout_leaves_the_worker_ready_for_new_input()
+    {
+        var worker = CreateWorker(out _);
+        var executed = false;
+
+        worker.RunIteration(TimeSpan.FromMilliseconds(1));
+        worker.TryEnqueue("m1", new ActionCommand(() => executed = true));
+        worker.Drain();
+
+        Assert.True(executed);
+    }
+
     private static MatchWorker CreateWorker(
         out MatchSlot slot,
         int inboxCapacity = 8,
