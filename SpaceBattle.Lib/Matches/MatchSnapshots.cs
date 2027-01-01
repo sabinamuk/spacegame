@@ -1,3 +1,5 @@
+using SpaceBattle.Lib.Configuration;
+
 namespace SpaceBattle.Lib.Matches;
 
 public sealed record MatchStateDto(
@@ -44,7 +46,12 @@ public sealed record IncomeSourceStateDto(
     string OwnerId,
     int Amount);
 
-public sealed record AccountStateDto(string PlayerId, int Balance, bool Eliminated);
+public sealed record AccountStateDto(
+    string PlayerId,
+    int Balance,
+    bool Eliminated,
+    int EliminationOrder = 0,
+    int Elo = GameRules.DefaultStartingElo);
 
 public interface IMatchSnapshot
 {

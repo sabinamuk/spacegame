@@ -93,16 +93,21 @@
 | Прервать матч | `AbortMatchCommand` | `MigrationTests` | сделано |
 | Матч прерван | `MatchAborted` | `MigrationTests` | сделано |
 
-## Рейтинг (план)
+## Рейтинг
 
 | Карточка | Класс | Тест | Статус |
 |---|---|---|---|
-| Сохранить результат матча | `SaveMatchResultCommand` | `RatingTests` | план |
-| Результат матча сохранён | `MatchResultSaved` | `RatingTests` | план |
-| Рассчитать изменение ELO игрока | `RecalculateEloCommand` | `EloTests` | план |
-| ELO профиля изменён | `EloChanged` | `EloTests` | план |
-| Лидерборд | `LeaderboardProjection` | `LeaderboardTests` | план |
-| Все игроки могут просмотреть лидерборд | `LeaderboardProjection` | `LeaderboardTests` | план |
+| Создать профиль | `CreateProfileCommand`, `ProfileCreated` | `RatingTests` | сделано |
+| Определить исход и места по территориям | `MatchStandings`, `MatchFinished` | `RatingTests` | сделано |
+| Сохранить результат матча | `SaveMatchResultCommand` | `RatingTests` | сделано |
+| Результат матча сохранён | `MatchResultSaved` | `RatingTests` | сделано |
+| История матчей | `InMemoryRatingStore.History` | `RatingTests` | сделано |
+| Рассчитать изменение ELO игрока | `RecalculateEloCommand`, `EloCalculator` | `RatingTests`, `EloTests` | сделано |
+| Ничья без начислений | `MatchOutcome.Draw` | `EloTests`, `RatingTests` | сделано |
+| Прерванный матч не засчитан | `SaveMatchResultCommand` | `RatingTests` | сделано |
+| ELO профиля изменён | `UpdateProfileEloCommand`, `EloChanged` | `RatingTests` | сделано |
+| Лидерборд | `LeaderboardProjection` | `LeaderboardTests` | сделано |
+| Все игроки могут просмотреть лидерборд | `LeaderboardProjection` | `LeaderboardTests` | сделано |
 
 ## Правило
 

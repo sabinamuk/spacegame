@@ -22,7 +22,7 @@ public sealed class InMemoryGameplayStore : IMatchStateStore
         var players = match.Players;
 
         foreach (var playerId in players)
-            accounts.Add(playerId, new Account(playerId, new Money(rules.StartingFunds)));
+            accounts.Add(playerId, new Account(playerId, new Money(rules.StartingFunds)) { Elo = rules.StartingElo });
 
         for (var y = 0; y < rules.FieldHeight; y++)
         {
@@ -180,6 +180,8 @@ public sealed class InMemoryGameplayStore : IMatchStateStore
             var account = current.Accounts[item.PlayerId];
             account.Balance = balances[item.PlayerId];
             account.Eliminated = item.Eliminated;
+            account.EliminationOrder = item.EliminationOrder;
+            account.Elo = item.Elo;
         }
         foreach (var item in state.Ships)
         {

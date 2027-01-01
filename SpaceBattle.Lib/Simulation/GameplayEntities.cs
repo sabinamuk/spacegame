@@ -82,6 +82,10 @@ public sealed class Account : IAccount
     public Money Balance { get; set; }
 
     public bool Eliminated { get; set; }
+
+    public int EliminationOrder { get; set; }
+
+    public int Elo { get; set; }
 }
 
 public sealed class Ship : IShip

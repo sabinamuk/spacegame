@@ -36,7 +36,7 @@ public sealed class SaveMatchSnapshotCommand : ICommand
             _context.Gameplay.GetIncomeSources(_match.Id).Select(source => new IncomeSourceStateDto(
                 source.Id, source.X, source.Y, source.OwnerId, source.Amount)).ToArray(),
             _context.Gameplay.GetAccounts(_match.Id).Select(account => new AccountStateDto(
-                account.PlayerId, account.Balance.Amount, account.Eliminated)).ToArray(),
+                account.PlayerId, account.Balance.Amount, account.Eliminated, account.EliminationOrder, account.Elo)).ToArray(),
             _context.Timer.GetRemainingTime(GameplayTimerKeys.MatchEnd(_match.Id)));
 
         snapshotContext.Snapshots.Save(_match.Id, state);

@@ -545,6 +545,7 @@ public sealed class EliminatePlayerCommand : ICommand
         if (_account.Eliminated)
             return;
 
+        _account.EliminationOrder = 1 + _context.Gameplay.GetAccounts(_match.Id).Count(account => account.Eliminated);
         _account.Eliminated = true;
         _context.Events.Publish(new PlayerEliminated(_match.Id, _account.PlayerId));
     }
@@ -568,11 +569,11 @@ public sealed class FinishMatchCommand : ICommand
 
         MatchStateMachine.EnsureTransition(_match.State, MatchState.Finished);
 
-        var alive = _context.Gameplay.GetAccounts(_match.Id).Where(account => !account.Eliminated).ToList();
-        var winner = alive.Count == 1 ? alive[0].PlayerId : string.Empty;
+        var standings = MatchStandings.Calculate(_match.Id, _context.Gameplay);
+        var winner = standings[1].Place == 1 ? string.Empty : standings[0].PlayerId;
 
         _match.State = MatchState.Finished;
-        _context.Events.Publish(new MatchFinished(_match.Id, winner));
+        _context.Events.Publish(new MatchFinished(_match.Id, winner, standings));
     }
 }
 

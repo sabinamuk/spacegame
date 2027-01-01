@@ -38,6 +38,10 @@ public interface IAccount
     Money Balance { get; set; }
 
     bool Eliminated { get; set; }
+
+    int EliminationOrder { get; set; }
+
+    int Elo { get; set; }
 }
 
 public interface IDamage
