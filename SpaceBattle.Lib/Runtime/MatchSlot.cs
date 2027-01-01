@@ -5,6 +5,8 @@ namespace SpaceBattle.Lib.Runtime;
 public sealed class MatchSlot
 {
     private readonly CommandQueue _queue;
+    // The old worker already accepted this tail. It precedes any new arrivals.
+    private readonly Queue<ICommand> _transferred = new();
     private readonly TimeSpan _quantum;
     private readonly TimeProvider _clock;
     private readonly CommandExecutor _executor;
@@ -36,9 +38,11 @@ public sealed class MatchSlot
 
     public string MatchId { get; }
 
-    public bool HasWork => !_queue.IsEmpty;
+    public bool HasWork => !_queue.IsEmpty || _transferred.Count != 0;
 
-    public bool Receive(ICommand command) => _queue.TryEnqueue(command);
+    public bool Receive(ICommand command) => _transferred.Count == 0 && _queue.TryEnqueue(command);
+
+    internal void TransferPending(ICommand command) => _transferred.Enqueue(command);
 
     public void Execute()
     {
@@ -50,7 +54,7 @@ public sealed class MatchSlot
     {
         var startedAt = _clock.GetTimestamp();
 
-        while (_queue.TryDequeue(out var command))
+        while (_queue.TryDequeue(out var command) || _transferred.TryDequeue(out command))
         {
             _executor.Execute(command!);
 

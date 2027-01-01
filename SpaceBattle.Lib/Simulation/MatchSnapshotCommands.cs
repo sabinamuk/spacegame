@@ -63,43 +63,53 @@ public sealed class RestoreMatchSnapshotCommand : ICommand
 
     public void Execute()
     {
-        if (_match.State != MatchState.Started)
-            throw new InvalidOperationException($"Match '{_match.Id}' must be started before its snapshot can be restored.");
-        if (_context.Rules.SnapshotInterval <= TimeSpan.Zero)
+        MatchSnapshotRestoration.RestoreState(_match, _context);
+        MatchSnapshotRestoration.ResumeTimers(_match, _context);
+    }
+}
+
+internal static class MatchSnapshotRestoration
+{
+    internal static void RestoreState(IMatch match, IGameplayContext context)
+    {
+        if (match.State != MatchState.Started)
+            throw new InvalidOperationException($"Match '{match.Id}' must be started before its snapshot can be restored.");
+        if (context.Rules.SnapshotInterval <= TimeSpan.Zero)
             throw new InvalidOperationException("Snapshot interval must be positive.");
-        if (_context.Gameplay is not IMatchStateStore stateStore)
+        if (context.Gameplay is not IMatchStateStore stateStore)
             throw new InvalidOperationException("Gameplay store does not support match snapshots.");
-        if (_context is not IMatchSnapshotContext snapshotContext)
+        if (context is not IMatchSnapshotContext snapshotContext)
             throw new InvalidOperationException("Gameplay context does not provide match snapshots.");
 
-        var state = snapshotContext.Snapshots.Get(_match.Id);
+        var state = snapshotContext.Snapshots.Get(match.Id);
 
         try
         {
-            _context.Gameplay.GetField(_match.Id);
+            context.Gameplay.GetField(match.Id);
         }
         catch (KeyNotFoundException)
         {
-            _context.Gameplay.Prepare(_match, _context.Rules);
+            context.Gameplay.Prepare(match, context.Rules);
         }
 
-        stateStore.Restore(_match.Id, state);
+        stateStore.Restore(match.Id, state);
+    }
 
-        _context.Timer.Cancel(GameplayTimerKeys.Tick(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.Income(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(_match.Id));
+    internal static void ResumeTimers(IMatch match, IGameplayContext context)
+    {
+        var state = ((IMatchSnapshotContext)context).Snapshots.Get(match.Id);
+        GameplayTimerKeys.CancelAll(context.Timer, match.Id);
 
-        var tick = _context.Factory.Create("Commands.TickCommand", _match, _context);
-        _context.Timer.Schedule(GameplayTimerKeys.Tick(_match.Id), _context.Rules.TickInterval, tick);
+        var tick = context.Factory.Create("Commands.TickCommand", match, context);
+        context.Timer.Schedule(GameplayTimerKeys.Tick(match.Id), context.Rules.TickInterval, tick);
 
-        var income = _context.Factory.Create("Commands.ProduceIncomeCommand", _match, _context);
-        _context.Timer.Schedule(GameplayTimerKeys.Income(_match.Id), _context.Rules.IncomeInterval, income);
+        var income = context.Factory.Create("Commands.ProduceIncomeCommand", match, context);
+        context.Timer.Schedule(GameplayTimerKeys.Income(match.Id), context.Rules.IncomeInterval, income);
 
-        var expire = _context.Factory.Create("Commands.ExpireMatchTimeCommand", _match, _context);
-        _context.Timer.Schedule(GameplayTimerKeys.MatchEnd(_match.Id), state.RemainingTime, expire);
+        var expire = context.Factory.Create("Commands.ExpireMatchTimeCommand", match, context);
+        context.Timer.Schedule(GameplayTimerKeys.MatchEnd(match.Id), state.RemainingTime, expire);
 
-        var save = _context.Factory.Create("Commands.SaveMatchSnapshotCommand", _match, _context);
-        _context.Timer.Schedule(GameplayTimerKeys.Snapshot(_match.Id), _context.Rules.SnapshotInterval, save);
+        var save = context.Factory.Create("Commands.SaveMatchSnapshotCommand", match, context);
+        context.Timer.Schedule(GameplayTimerKeys.Snapshot(match.Id), context.Rules.SnapshotInterval, save);
     }
 }

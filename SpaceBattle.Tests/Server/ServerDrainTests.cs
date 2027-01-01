@@ -167,7 +167,7 @@ public class ServerDrainTests
     }
 
     [Fact]
-    public void Stop_fails_without_a_target_and_keeps_source_match_registered_for_retry()
+    public void Stop_aborts_without_a_target_and_releases_the_source()
     {
         var nodes = new[] { new ServerNode("A", 1, Worker()), new ServerNode("B", 1, Worker()) };
         var pool = new ServerPool(nodes, new PreferFirstAvailable());
@@ -178,12 +178,12 @@ public class ServerDrainTests
         var context = Context(pool, new RecordingMigrator(), scheduler, events);
         pool.BeginDrain("B");
 
-        Assert.Throws<InvalidOperationException>(
-            () => new StopServerCommand(nodes[0], context).Execute());
+        new StopServerCommand(nodes[0], context).Execute();
 
-        Assert.Equal(ServerNodeState.Unavailable, pool.GetState("A"));
-        Assert.Equal(new[] { "source" }, pool.GetMatches("A"));
-        Assert.Equal("A", pool.FindHost("source"));
+        Assert.Equal(ServerNodeState.Stopped, pool.GetState("A"));
+        Assert.Empty(pool.GetMatches("A"));
+        Assert.Null(pool.FindHost("source"));
+        Assert.Equal("B", pool.FindHost("target"));
     }
 
     [Fact]
@@ -348,6 +348,8 @@ public class ServerDrainTests
 
     private sealed class RecordingMigrator : IServerMatchMigrator
     {
+        public ICommandFactory Factory { get; } = new GameplayFeature().Context.Factory;
+
         public List<(string MatchId, string Source, string Target)> Migrations { get; } = new();
 
         public List<string> Aborted { get; } = new();
@@ -355,7 +357,13 @@ public class ServerDrainTests
         public void Migrate(string matchId, string sourceNodeId, string targetNodeId) =>
             Migrations.Add((matchId, sourceNodeId, targetNodeId));
 
-        public void Abort(string matchId) => Aborted.Add(matchId);
+        public void Publish(IEvent domainEvent) { }
+
+        public void Pause(string matchId) { }
+
+        public void Resume(string matchId, string targetNodeId) { }
+
+        public void Abort(string matchId, string reason) => Aborted.Add(matchId);
     }
 
     private sealed class RecordingServerEventBus : IServerEventBus

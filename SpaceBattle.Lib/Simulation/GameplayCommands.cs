@@ -594,6 +594,10 @@ public sealed class AbortMatchCommand : ICommand
 
         MatchStateMachine.EnsureTransition(_match.State, MatchState.Aborted);
         _match.State = MatchState.Aborted;
-        _context.Events.Publish(new MatchAborted(_match.Id, "Server stopped immediately"));
+        _context.Timer.Cancel(_match.Id);
+        _match.ServerId = string.Empty;
+        if (string.IsNullOrEmpty(_match.CancellationReason))
+            _match.CancellationReason = "Server stopped immediately";
+        _context.Events.Publish(new MatchAborted(_match.Id, _match.CancellationReason));
     }
 }

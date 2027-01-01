@@ -123,10 +123,7 @@ public sealed class GameplayMatchCancelledHandler : IEventHandler
 
     public void Handle(IEvent domainEvent)
     {
-        _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
+        GameplayTimerKeys.CancelAll(_context.Timer, domainEvent.MatchId);
     }
 }
 
@@ -259,10 +256,7 @@ public sealed class MatchFinishedHandler : IEventHandler
 
     public void Handle(IEvent domainEvent)
     {
-        _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
+        GameplayTimerKeys.CancelAll(_context.Timer, domainEvent.MatchId);
     }
 }
 
@@ -277,9 +271,6 @@ public sealed class MatchAbortedHandler : IEventHandler
 
     public void Handle(IEvent domainEvent)
     {
-        _context.Timer.Cancel(GameplayTimerKeys.Income(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Tick(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(domainEvent.MatchId));
-        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(domainEvent.MatchId));
+        GameplayTimerKeys.CancelAll(_context.Timer, domainEvent.MatchId);
     }
 }

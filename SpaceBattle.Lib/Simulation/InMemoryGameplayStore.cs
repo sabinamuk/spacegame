@@ -149,54 +149,72 @@ public sealed class InMemoryGameplayStore : IMatchStateStore
         ArgumentNullException.ThrowIfNull(state.IncomeSources);
         ArgumentNullException.ThrowIfNull(state.Balances);
 
-        var territories = state.Territories.ToDictionary(
-            territory => territory.Id,
-            territory => (ITerritory)new Territory(
-                territory.Id, territory.X, territory.Y, territory.OwnerId, territory.IncomeSources.ToArray()),
-            StringComparer.Ordinal);
-        var sources = state.IncomeSources.ToDictionary(
-            source => source.Id,
-            source => (IIncomeSource)new IncomeSource(
-                source.Id, source.X, source.Y, source.OwnerId, source.Amount),
-            StringComparer.Ordinal);
-        var accounts = state.Balances.ToDictionary(
-            account => account.PlayerId,
-            account => (IAccount)new Account(account.PlayerId, new Money(account.Balance))
-            {
-                Eliminated = account.Eliminated
-            },
-            StringComparer.Ordinal);
+        var territories = state.Territories.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var sources = state.IncomeSources.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        var balances = state.Balances.ToDictionary(a => a.PlayerId, a => new Money(a.Balance), StringComparer.Ordinal);
 
         if (!territories.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Territories.Keys) ||
             !sources.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Sources.Keys) ||
-            !accounts.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Accounts.Keys))
+            !balances.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(current.Accounts.Keys))
             throw new InvalidOperationException("Snapshot entities do not match the prepared match.");
 
         var ships = state.Ships.ToDictionary(
             ship => ship.Id,
-            ship => (IShip)new Ship(ship.Id, ship.OwnerId, ship.X, ship.Y, ship.Heading, ship.Hp, ship.Ammo)
-            {
-                Cooldown = ship.Cooldown,
-                Destroyed = ship.Destroyed
-            },
+            ship => current.Ships.GetValueOrDefault(ship.Id) ??
+                new Ship(ship.Id, ship.OwnerId, ship.X, ship.Y, ship.Heading, ship.Hp, ship.Ammo),
             StringComparer.Ordinal);
         var projectiles = state.Projectiles.ToDictionary(
-            projectile => projectile.Id,
-            projectile => (IProjectile)new Projectile(
-                projectile.Id, projectile.OwnerId, projectile.X, projectile.Y,
-                projectile.Dx, projectile.Dy, projectile.Damage, projectile.Ttl),
+            shot => shot.Id,
+            shot => current.Projectiles.GetValueOrDefault(shot.Id) ??
+                new Projectile(shot.Id, shot.OwnerId, shot.X, shot.Y, shot.Dx, shot.Dy, shot.Damage, shot.Ttl),
             StringComparer.Ordinal);
+
+        // Accepted commands can hold adapters for the original entities.
+        // Validate the complete DTO first, then rehydrate live objects by id.
+        foreach (var item in state.Territories)
+            current.Territories[item.Id].OwnerId = item.OwnerId;
+        foreach (var item in state.IncomeSources)
+            current.Sources[item.Id].OwnerId = item.OwnerId;
+        foreach (var item in state.Balances)
+        {
+            var account = current.Accounts[item.PlayerId];
+            account.Balance = balances[item.PlayerId];
+            account.Eliminated = item.Eliminated;
+        }
+        foreach (var item in state.Ships)
+        {
+            var ship = ships[item.Id];
+            ship.OwnerId = item.OwnerId;
+            ship.X = item.X;
+            ship.Y = item.Y;
+            ship.Heading = item.Heading;
+            ship.Hp = item.Hp;
+            ship.Ammo = item.Ammo;
+            ship.Cooldown = item.Cooldown;
+            ship.Destroyed = item.Destroyed;
+        }
+        foreach (var item in state.Projectiles)
+        {
+            var projectile = projectiles[item.Id];
+            projectile.OwnerId = item.OwnerId;
+            projectile.X = item.X;
+            projectile.Y = item.Y;
+            projectile.Dx = item.Dx;
+            projectile.Dy = item.Dy;
+            projectile.Damage = item.Damage;
+            projectile.Ttl = item.Ttl;
+        }
 
         current.Field.Territories = territories.Keys.ToArray();
         current.Field.IncomeSources = sources.Keys.ToArray();
         current.Field.Ships = ships.Keys.ToArray();
         current.Field.Projectiles = projectiles.Keys.ToArray();
 
-        var restored = new GameState(current.Field, territories, sources, accounts)
+        var restored = new GameState(current.Field, current.Territories, current.Sources, current.Accounts)
         {
             Tick = state.Tick,
-            NextShipId = NextId(ships.Keys, "ship-"),
-            NextProjectileId = NextId(projectiles.Keys, "projectile-")
+            NextShipId = Math.Max(current.NextShipId, NextId(ships.Keys, "ship-")),
+            NextProjectileId = Math.Max(current.NextProjectileId, NextId(projectiles.Keys, "projectile-"))
         };
         foreach (var ship in ships)
             restored.Ships.Add(ship.Key, ship.Value);

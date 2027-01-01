@@ -52,6 +52,14 @@ public sealed record MatchAborted(string MatchId, string Reason) : IEvent;
 
 public static class GameplayTimerKeys
 {
+    internal static void CancelAll(IMatchTimer timer, string matchId)
+    {
+        timer.Cancel(Income(matchId));
+        timer.Cancel(Tick(matchId));
+        timer.Cancel(MatchEnd(matchId));
+        timer.Cancel(Snapshot(matchId));
+    }
+
     public static string Income(string matchId) => "income:" + matchId;
 
     public static string MatchEnd(string matchId) => "match-end:" + matchId;
