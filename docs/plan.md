@@ -10,7 +10,7 @@
 
 | Этап | Ветка | Что изменилось | Проверка |
 |---|---|---|---|
-| [M11](game-infrastructure.md) | `11-match-migration` | Добавили перенос на границе кванта, резервирование узла, восстановление очереди и прерывание при сбое. [ADR-0011](adr/0011-match-migration.md) | `MigrationTests`, `ServerDrainTests`. Всего 306 тестов, 100% строк |
+| [M11](game-infrastructure.md) | `11-match-migration` | Добавили перенос на границе кванта, резервирование узла, восстановление очереди и прерывание при сбое. [ADR-0011](adr/0011-match-migration.md) | `MigrationTests`, `ServerDrainTests`. Всего 309 тестов, 100% строк |
 
 ## 1. Точка старта после M6
 
