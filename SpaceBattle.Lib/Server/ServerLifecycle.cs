@@ -1,3 +1,4 @@
+using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Runtime;
 
 namespace SpaceBattle.Lib.Server;
@@ -17,13 +18,21 @@ public interface IServerNode
 
 public interface IServerMatchMigrator
 {
+    void Publish(IEvent domainEvent);
+
+    void Pause(string matchId);
+
     void Migrate(string matchId, string sourceNodeId, string targetNodeId);
 
-    void Abort(string matchId);
+    void Resume(string matchId, string targetNodeId);
+
+    void Abort(string matchId, string reason);
 }
 
 public interface IServerLifecycle
 {
+    bool MigrateMatch(string matchId, string sourceNodeId, IServerMatchMigrator migrator);
+
     bool BeginDrain(string serverId);
 
     bool Stop(string serverId, IServerMatchMigrator migrator);

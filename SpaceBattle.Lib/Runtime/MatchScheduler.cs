@@ -21,6 +21,20 @@ public sealed class MatchScheduler
         }
     }
 
+    internal void Remove(MatchSlot slot)
+    {
+        lock (_ready)
+        {
+            _queued.Remove(slot);
+            for (var count = _ready.Count; count > 0; count--)
+            {
+                var next = _ready.Dequeue();
+                if (!ReferenceEquals(next, slot))
+                    _ready.Enqueue(next);
+            }
+        }
+    }
+
     public bool TryRunNext()
     {
         while (true)

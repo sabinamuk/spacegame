@@ -20,7 +20,7 @@ public sealed class LeastLoadedAllocationStrategy : IServerAllocationStrategy
         .FirstOrDefault()?.Id;
 }
 
-public sealed class ServerPool : IServerLifecycle
+public sealed partial class ServerPool : IServerLifecycle
 {
     private readonly object _gate = new();
     private readonly object _lifecycleGate = new();
@@ -79,7 +79,7 @@ public sealed class ServerPool : IServerLifecycle
     {
         lock (_gate)
         {
-            if (!Directory(matchId).Remove(matchId, out var placement))
+            if (_moving.Contains(matchId) || !Directory(matchId).Remove(matchId, out var placement))
                 return false;
             placement.Worker.RemoveSlot(matchId);
             _nodes[placement.NodeId].ActiveMatches--;
@@ -133,11 +133,10 @@ public sealed class ServerPool : IServerLifecycle
             }
             StopRuntime(serverId, hard: false);
             lock (_gate)
-            {
                 node.State = ServerNodeState.Unavailable;
-                MigrateMatches(node, migrator);
+            MigrateMatches(node, migrator);
+            lock (_gate)
                 node.State = ServerNodeState.Stopped;
-            }
             return true;
         }
     }
@@ -158,8 +157,7 @@ public sealed class ServerPool : IServerLifecycle
                 node.State = ServerNodeState.Unavailable;
             }
             StopRuntime(serverId, hard: true);
-            lock (_gate)
-                MigrateMatches(node, migrator);
+            MigrateMatches(node, migrator);
             return true;
         }
     }
@@ -182,7 +180,7 @@ public sealed class ServerPool : IServerLifecycle
             {
                 foreach (var placement in PlacementsOn(node.Id).ToArray())
                 {
-                    migrator.Abort(placement.MatchId);
+                    migrator.Abort(placement.MatchId, "Server stopped immediately");
                     Release(placement.MatchId);
                 }
                 node.State = ServerNodeState.Stopped;
@@ -219,6 +217,8 @@ public sealed class ServerPool : IServerLifecycle
             var placement = Directory(matchId).GetValueOrDefault(matchId);
             if (placement?.NodeId != nodeId)
                 return RoutingResult.MatchNotFound;
+            if (_moving.Contains(matchId))
+                return RoutingResult.QueueFull;
             return _nodes[nodeId].State != ServerNodeState.Available
                 ? RoutingResult.MatchNotFound
                 : placement.Worker.TryEnqueue(matchId, command);
@@ -227,23 +227,8 @@ public sealed class ServerPool : IServerLifecycle
 
     private void MigrateMatches(Node source, IServerMatchMigrator migrator)
     {
-        foreach (var placement in PlacementsOn(source.Id).ToArray())
-        {
-            var targetId = _strategy.Select(_nodes.Values
-                .Where(node => node.State == ServerNodeState.Available && node.ActiveMatches < node.Capacity)
-                .Select(node => new ServerLoad(node.Id, node.Capacity, node.ActiveMatches)));
-            if (targetId is null)
-                throw new InvalidOperationException($"No available server can host match '{placement.MatchId}'.");
-
-            var target = GetNode(targetId);
-            migrator.Migrate(placement.MatchId, source.Id, target.Id);
-            var worker = target.Workers.MinBy(candidate => candidate.SlotCount)!;
-            worker.AddSlot(placement.Slot);
-            placement.Worker.RemoveSlot(placement.MatchId);
-            Directory(placement.MatchId)[placement.MatchId] = placement with { NodeId = target.Id, Worker = worker };
-            source.ActiveMatches--;
-            target.ActiveMatches++;
-        }
+        foreach (var matchId in GetMatches(source.Id))
+            MigrateMatch(matchId, source.Id, migrator);
     }
 
     private Placement[] PlacementsOn(string nodeId) =>

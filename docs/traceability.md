@@ -58,7 +58,7 @@
 | Матч завершён | `MatchFinished` | `EliminationAndFinishTests` | сделано |
 | Через N минут — завершить матч | `FinishMatchCommand` | `EliminationAndFinishTests` | сделано |
 
-## Игровая инфраструктура (план)
+## Игровая инфраструктура
 
 | Карточка | Класс | Тест | Статус |
 |---|---|---|---|
@@ -67,30 +67,31 @@
 | Когда нет свободных серверов — отменить матч | `AllocateServerCommand` | `MatchFlowTests` | сделано |
 | Начать вывод сервера | `BeginServerDrainCommand` | `ServerDrainTests` | сделано |
 | Сервер в режиме вывода | `ServerDrainRequested` | `ServerDrainTests` | сделано |
-| Снять матч с сервера | `PauseMatchCommand` | `MigrationTests` | план |
+| Снять матч с сервера | `PauseMatchCommand` | `MigrationTests` | сделано |
 | Когда сервер освободился — остановить сервер | `StopServerCommand` | `ServerDrainTests` | сделано |
 | Сервер остановлен | `ServerStopped` | `ServerDrainTests` | сделано |
 | Сервер недоступен | `MarkServerUnavailableCommand` | `ServerDrainTests` | сделано |
 | Принять сервер недоступным | `ServerUnavailable` | `ServerDrainTests` | сделано |
 | Остановить немедленно | `StopServerImmediatelyCommand` | `ServerDrainTests` | сделано |
 | Немедленно прервать активный матч | `AbortMatchCommand` | `ServerDrainTests` | сделано |
-| Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `SnapshotTests` | план |
-| Снапшот матча сохранён | `MatchSnapshotSaved` | `SnapshotTests` | план |
-| Начать миграцию матча | `BeginMigrationCommand` | `MigrationTests` | план |
-| Миграция начата | `MigrationStarted` | `MigrationTests` | план |
-| Приостановить матч | `PauseMatchCommand` | `MigrationTests` | план |
-| Матч приостановлен | `MatchPaused` | `MigrationTests` | план |
-| Выделить целевой сервер | `AllocateTargetServerCommand` | `MigrationTests` | план |
-| Целевой сервер выделен | `TargetServerAllocated` | `MigrationTests` | план |
-| Восстановить матч из снапшота | `RestoreMatchCommand` | `MigrationTests` | план |
-| Матч восстановлен | `MatchRestored` | `MigrationTests` | план |
-| Возобновить матч | `ResumeMatchCommand` | `MigrationTests` | план |
-| Матч возобновлён | `MatchResumed` | `MigrationTests` | план |
-| Завершить миграцию | `FinishMigrationCommand` | `MigrationTests` | план |
-| Миграция завершена | `MigrationFinished` | `MigrationTests` | план |
-| Восстановление не удалось | `FailMigrationCommand` | `MigrationTests` | план |
-| Прервать матч | `AbortMatchCommand` | `MigrationTests` | план |
-| Матч прерван | `MatchAborted` | `MigrationTests` | план |
+| Сохранить снапшот матча | `SaveMatchSnapshotCommand` | `MatchSnapshotTests` | сделано |
+| Снапшот матча сохранён | `MatchSnapshotSaved` | `MatchSnapshotTests` | сделано |
+| Начать миграцию матча | `BeginMigrationCommand` | `MigrationTests` | сделано |
+| Миграция начата | `MigrationStarted` | `MigrationTests` | сделано |
+| Приостановить матч | `PauseMatchCommand` | `MigrationTests` | сделано |
+| Матч приостановлен | `MatchPaused` | `MigrationTests` | сделано |
+| Выделить целевой сервер | `AllocateTargetServerCommand` | `MigrationTests` | сделано |
+| Целевой сервер выделен | `TargetServerAllocated` | `MigrationTests` | сделано |
+| Восстановить матч из снапшота | `RestoreMatchCommand` | `MigrationTests` | сделано |
+| Матч восстановлен | `MatchRestored` | `MigrationTests` | сделано |
+| Возобновить матч | `ResumeMatchCommand` | `MigrationTests` | сделано |
+| Матч возобновлён | `MatchResumed` | `MigrationTests` | сделано |
+| Завершить миграцию | `FinishMigrationCommand` | `MigrationTests` | сделано |
+| Миграция завершена | `MigrationFinished` | `MigrationTests` | сделано |
+| Восстановление не удалось | `FailMigrationCommand` | `MigrationTests` | сделано |
+| Нет свободного сервера или восстановление не удалось | `MigrationFailed` | `MigrationTests` | сделано |
+| Прервать матч | `AbortMatchCommand` | `MigrationTests` | сделано |
+| Матч прерван | `MatchAborted` | `MigrationTests` | сделано |
 
 ## Рейтинг (план)
 

@@ -12,6 +12,8 @@ public sealed class MatchWorker
     private readonly Channel<WorkerMessage> _inbox;
     private readonly CommandExecutor _executor;
     private readonly int _batchSize;
+    private readonly object _iteration = new();
+    private readonly object _writers = new();
     private WorkerMessage? _pending;
 
     public MatchWorker(
@@ -28,7 +30,7 @@ public sealed class MatchWorker
         _batchSize = batchSize;
         _inbox = Channel.CreateBounded<WorkerMessage>(new BoundedChannelOptions(inboxCapacity)
         {
-            SingleReader = true,
+            SingleReader = false,
             SingleWriter = false,
             FullMode = BoundedChannelFullMode.Wait
         });
@@ -56,18 +58,53 @@ public sealed class MatchWorker
         ArgumentException.ThrowIfNullOrWhiteSpace(matchId);
         ArgumentNullException.ThrowIfNull(command);
 
-        if (!_slots.TryGetValue(matchId, out var slot))
-            return RoutingResult.MatchNotFound;
+        lock (_writers)
+        {
+            if (!_slots.TryGetValue(matchId, out var slot))
+                return RoutingResult.MatchNotFound;
 
-        return _inbox.Writer.TryWrite(new WorkerMessage(slot, command))
-            ? RoutingResult.Accepted
-            : RoutingResult.QueueFull;
+            return _inbox.Writer.TryWrite(new WorkerMessage(slot, command))
+                ? RoutingResult.Accepted
+                : RoutingResult.QueueFull;
+        }
+    }
+
+    // The worker has one reader. Detach only between quanta, with writers fenced.
+    internal void Detach(MatchSlot slot)
+    {
+        lock (_iteration)
+            lock (_writers)
+            {
+                RemoveSlot(slot.MatchId);
+                _scheduler.Remove(slot);
+                if (_pending?.Slot == slot)
+                {
+                    slot.TransferPending(_pending.Command);
+                    _pending = null;
+                }
+
+                for (var count = _inbox.Reader.Count; count > 0 && _inbox.Reader.TryRead(out var message); count--)
+                {
+                    if (message.Slot == slot)
+                        slot.TransferPending(message.Command);
+                    else
+                        _inbox.Writer.TryWrite(message);
+                }
+            }
+    }
+
+    private bool RunQuantum()
+    {
+        lock (_iteration)
+        {
+            PumpInbox();
+            return _scheduler.TryRunNext();
+        }
     }
 
     public void RunIteration(TimeSpan idleDelay)
     {
-        PumpInbox();
-        if (_scheduler.TryRunNext() || idleDelay == TimeSpan.Zero)
+        if (RunQuantum() || idleDelay == TimeSpan.Zero)
             return;
 
         using var timeout = new CancellationTokenSource(idleDelay);
@@ -80,12 +117,7 @@ public sealed class MatchWorker
 
     public void Drain()
     {
-        while (true)
-        {
-            PumpInbox();
-            if (!_scheduler.TryRunNext())
-                return;
-        }
+        while (RunQuantum()) { }
     }
 
     private void PumpInbox()

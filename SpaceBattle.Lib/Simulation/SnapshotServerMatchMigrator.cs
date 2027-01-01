@@ -12,25 +12,38 @@ public sealed class SnapshotServerMatchMigrator : IServerMatchMigrator
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public void Migrate(string matchId, string sourceNodeId, string targetNodeId)
+    public void Publish(IEvent domainEvent) => _context.Events.Publish(domainEvent);
+
+    public void Pause(string matchId)
     {
         var match = _context.Matches.GetMatch(matchId);
         if (match.State != MatchState.Started)
-        {
-            match.ServerId = targetNodeId;
-            _context.Events.Publish(new MatchServerChanged(matchId, targetNodeId));
             return;
-        }
 
-        new SaveMatchSnapshotCommand(match, _context).Execute();
-        new RestoreMatchSnapshotCommand(match, _context).Execute();
-        match.ServerId = targetNodeId;
-        _context.Events.Publish(new MatchServerChanged(matchId, targetNodeId));
+        _context.Factory.Create("Commands.SaveMatchSnapshotCommand", match, _context).Execute();
+        GameplayTimerKeys.CancelAll(_context.Timer, matchId);
     }
 
-    public void Abort(string matchId)
+    public void Migrate(string matchId, string sourceNodeId, string targetNodeId)
     {
         var match = _context.Matches.GetMatch(matchId);
-        new AbortMatchCommand(match, _context).Execute();
+        if (match.State == MatchState.Started)
+            new RestoreMatchSnapshotCommand(match, _context).RestoreState();
+    }
+
+    public void Resume(string matchId, string targetNodeId)
+    {
+        var match = _context.Matches.GetMatch(matchId);
+        if (match.State == MatchState.Started)
+            new RestoreMatchSnapshotCommand(match, _context).ResumeTimers();
+
+        match.ServerId = targetNodeId;
+    }
+
+    public void Abort(string matchId, string reason)
+    {
+        var match = _context.Matches.GetMatch(matchId);
+        match.CancellationReason = reason;
+        _context.Factory.Create("Commands.AbortMatchCommand", match, _context).Execute();
     }
 }

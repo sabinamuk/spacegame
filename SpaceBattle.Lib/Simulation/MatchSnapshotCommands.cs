@@ -63,6 +63,12 @@ public sealed class RestoreMatchSnapshotCommand : ICommand
 
     public void Execute()
     {
+        RestoreState();
+        ResumeTimers();
+    }
+
+    internal void RestoreState()
+    {
         if (_match.State != MatchState.Started)
             throw new InvalidOperationException($"Match '{_match.Id}' must be started before its snapshot can be restored.");
         if (_context.Rules.SnapshotInterval <= TimeSpan.Zero)
@@ -84,11 +90,12 @@ public sealed class RestoreMatchSnapshotCommand : ICommand
         }
 
         stateStore.Restore(_match.Id, state);
+    }
 
-        _context.Timer.Cancel(GameplayTimerKeys.Tick(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.Income(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.MatchEnd(_match.Id));
-        _context.Timer.Cancel(GameplayTimerKeys.Snapshot(_match.Id));
+    internal void ResumeTimers()
+    {
+        var state = ((IMatchSnapshotContext)_context).Snapshots.Get(_match.Id);
+        GameplayTimerKeys.CancelAll(_context.Timer, _match.Id);
 
         var tick = _context.Factory.Create("Commands.TickCommand", _match, _context);
         _context.Timer.Schedule(GameplayTimerKeys.Tick(_match.Id), _context.Rules.TickInterval, tick);
