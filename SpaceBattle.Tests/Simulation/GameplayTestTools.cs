@@ -2,6 +2,7 @@ using SpaceBattle.Lib;
 using SpaceBattle.Lib.CodeGeneration;
 using SpaceBattle.Lib.Configuration;
 using SpaceBattle.Lib.Matches;
+using SpaceBattle.Lib.Server;
 using SpaceBattle.Lib.Simulation;
 using SpaceBattle.Tests.Matches;
 
@@ -27,6 +28,8 @@ public sealed class GameplayFeature
         new CommandRegistrationGenerator().Register(
             typeof(PrepareGameFieldCommand).Assembly,
             type => type.Namespace == "SpaceBattle.Lib.Simulation" && type.Name.EndsWith("Command", StringComparison.Ordinal));
+
+        MigrationModule.Register();
 
         Bus.Subscribe<MatchStarted>(new MatchStartedHandler(Context));
         Bus.Subscribe<FieldPrepared>(new FieldPreparedHandler(Context));

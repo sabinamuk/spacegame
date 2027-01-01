@@ -348,6 +348,8 @@ public class ServerDrainTests
 
     private sealed class RecordingMigrator : IServerMatchMigrator
     {
+        public ICommandFactory Factory { get; } = new GameplayFeature().Context.Factory;
+
         public List<(string MatchId, string Source, string Target)> Migrations { get; } = new();
 
         public List<string> Aborted { get; } = new();

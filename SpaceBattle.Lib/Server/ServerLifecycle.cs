@@ -1,3 +1,4 @@
+using SpaceBattle.Lib.Commands;
 using SpaceBattle.Lib.Matches;
 using SpaceBattle.Lib.Runtime;
 
@@ -18,6 +19,8 @@ public interface IServerNode
 
 public interface IServerMatchMigrator
 {
+    ICommandFactory Factory { get; }
+
     void Publish(IEvent domainEvent);
 
     void Pause(string matchId);

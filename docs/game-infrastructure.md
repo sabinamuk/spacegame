@@ -59,9 +59,13 @@
 ## Вызов и результат M11
 
 ```csharp
+// Один раз в IoC scope управляющего потока после регистрации Simulation
+MigrationModule.Register();
 var migrator = new SnapshotServerMatchMigrator(gameplayContext);
 var moved = server.Lifecycle.MigrateMatch(matchId, "A", migrator);
 ```
+
+[MigrationModule](../SpaceBattle.Lib/Server/MigrationModule.cs) регистрирует команды генератором M3 и записывает порядок шагов в `Specs.MatchMigration`. Для каждой операции `CreateMacroCommandStrategy` собирает свежие команды с общим `IMigrationContext`. Фабрика разрешает `Commands.FailMigrationCommand` отдельно, только при сбое.
 
 Вызов идёт из управляющего потока. Тот же сценарий выполняют `Stop` и `MarkUnavailable` для каждого матча. `true` означает, что слот принят новым узлом. При устаревшем источнике, отсутствующем слоте или повторном запросе во время переноса возвращается `false` без побочных эффектов. При ошибке переноса возвращается `false`, а причина попадает в `MigrationFailed` и статус матча.
 
