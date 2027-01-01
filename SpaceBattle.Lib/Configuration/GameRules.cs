@@ -30,6 +30,10 @@ public sealed class GameRules
 
     public TimeSpan ConsentTimeout { get; init; } = TimeSpan.FromSeconds(20);
 
+    public const int DefaultStartingElo = 1000;
+
+    public int StartingElo { get; init; } = DefaultStartingElo;
+
     public int StartingFunds { get; init; } = 300;
 
     public int ShipPrice { get; init; } = 100;

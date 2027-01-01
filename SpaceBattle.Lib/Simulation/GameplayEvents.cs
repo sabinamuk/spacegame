@@ -46,7 +46,7 @@ public sealed record ShipDestroyed(string MatchId, string ShipId, string OwnerId
 
 public sealed record PlayerEliminated(string MatchId, string PlayerId) : IEvent;
 
-public sealed record MatchFinished(string MatchId, string WinnerId) : IEvent;
+public sealed record MatchFinished(string MatchId, string WinnerId, IReadOnlyList<PlayerStanding>? Standings = null) : IEvent;
 
 public sealed record MatchAborted(string MatchId, string Reason) : IEvent;
 
